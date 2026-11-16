@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% load static shop_extras %}
+
+{% block title %}Finaliser ma commande — {{ shop_settings.shop_name }}{% endblock %}
+
+{% block navbar %}
+  {% include "components/navbar.html" with nav_variant="light" %}
+{% endblock %}
+
+{% block content %}
+<main class="mx-auto max-w-[1200px] px-6 pb-24 pt-4 md:px-8 md:pb-32">
+  
+  <!-- Fil d'Ariane -->
+  <nav aria-label="Fil d'Ariane" class="pb-6 pt-2 text-[13px] text-black/50">
+    <a href="{% url 'home' %}" class="transition hover:text-ink">Accueil</a>
+    <span aria-hidden="true" class="mx-1.5">/</span>
+    <a href="{% url 'shop' %}" class="transition hover:text-ink">Boutique</a>
+    <span aria-hidden="true" class="mx-1.5">/</span>
+    <span class="text-ink font-medium">Commande</span>
+  </nav>
+
+  <h1 class="serif text-[40px] font-light leading-[1.02] tracking-[-0.03em] md:text-[64px] text-ink">
+    Finaliser ma commande
+  </h1>
+  <p class="mt-3 text-[15px] text-black/60">
+    Pas de compte à créer. Quelques informations suffisent pour expédier votre montre.
+  </p>
+
+  {% if error %}
+    <div class="mt-6 rounded-lg bg-red-50 p-4 text-[14px] text-red-700 border border-red-200">
+      {{ error }}
+    </div>
+  {% endif %}
+
+  <div class="mt-10 lg:grid lg:grid-cols-[1.2fr_0.8fr] lg:gap-16">
+    
+    <!-- Formulaire coordonnées et livraison -->
+    <form id="checkout" novalidate data-delivery-fee="{{ shop_settings.delivery_fee }}" class="space-y-10">
+      {% csrf_token %}
+
+      <!-- Coordonnées -->
+      <fieldset class="space-y-5">
+        <legend class="serif mb-5 text-[26px] text-ink">Vos coordonnées</legend>
+        
+        <label class="block">
+          <span class="text-[14px] font-medium text-black/75">Nom complet *</span>
+          <input name="name" type="text" autocomplete="name" required class="mt-2 h-12 w-full rounded-full border border-black/15 bg-white px-5 text-[15px] outline-none transition focus:border-ink aria-[invalid=true]:border-red-600" />
+          <span data-err="name" role="alert" class="mt-1 hidden text-[13px] text-red-600"></span>
+        </label>
+
+        <label class="block">
+          <span class="text-[14px] font-medium text-black/75">Téléphone *</span>
+          <input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01 40 51 19 67" required class="mt-2 h-12 w-full rounded-full border border-black/15 bg-white px-5 text-[15px] outline-none transition focus:border-ink aria-[invalid=true]:border-red-600" />
+          <span class="mt-1 block text-[13px] text-black/50">10 chiffres, avec le 01 devant. Nous vous joignons sur ce numéro.</span>
+          <span data-err="phone" role="alert" class="mt-1 hidden text-[13px] text-red-600"></span>
+        </label>
+
+        <label class="block">
+          <span class="text-[14px] font-medium text-black/75">E-mail (facultatif)</span>
+          <input name="email" type="email" autocomplete="email" class="mt-2 h-12 w-full rounded-full border border-black/15 bg-white px-5 text-[15px] outline-none transition focus:border-ink" />
+          <span class="mt-1 block text-[13px] text-black/50">Pour recevoir votre reçu et le récapitulatif.</span>
+        </label>
+      </fieldset>
+
+      <!-- Livraison -->
+      <fieldset class="space-y-5">
+        <legend class="serif mb-5 text-[26px] text-ink">Livraison</legend>
+        <p class="text-[14px] text-black/55">Livraison à Cotonou et ses environs.</p>
+
+        <label class="block">
+          <span class="text-[14px] font-medium text-black/75">Quartier ou ville *</span>
+          <input name="district" type="text" autocomplete="address-level2" placeholder="Ex. Haie Vive, Akpakpa, Calavi..." required class="mt-2 h-12 w-full rounded-full border border-black/15 bg-white px-5 text-[15px] outline-none transition focus:border-ink aria-[invalid=true]:border-red-600" />
+          <span data-err="district" role="alert" class="mt-1 hidden text-[13px] text-red-600"></span>
+        </label>
+
+        <label class="block">
+          <span class="text-[14px] font-medium text-black/75">Adresse ou repère de livraison *</span>
+          <textarea name="address" rows="3" autocomplete="street-address" required placeholder="Pharmacie, école, carrefour, description de la maison..." class="mt-2 w-full rounded-2xl border border-black/15 bg-white px-5 py-3 text-[15px] outline-none transition focus:border-ink aria-[invalid=true]:border-red-600"></textarea>
+          <span class="mt-1 block text-[13px] text-black/50">Un repère précis aide grandement notre livreur.</span>
+          <span data-err="address" role="alert" class="mt-1 hidden text-[13px] text-red-600"></span>
+        </label>
+
+        <label class="block">
+          <span class="text-[14px] font-medium text-black/75">Précision supplémentaire (facultatif)</span>
+          <textarea name="note" rows="2" placeholder="Ex. Appeler avant de venir, sonner au portail noir..." class="mt-2 w-full rounded-2xl border border-black/15 bg-white px-5 py-3 text-[15px] outline-none transition focus:border-ink"></textarea>
+        </label>
+      </fieldset>
+
+      <!-- Actions de paiement : Paiement en ligne principal, WhatsApp secondaire -->
+      <div class="pt-4 border-t border-black/10">
+        <!-- Action Principale -->
+        <button type="button" data-method="pay" class="flex h-14 w-full items-center justify-center gap-3 rounded-full bg-ink text-[16px] font-medium text-white transition hover:bg-gold hover:text-ink shadow-md active:scale-[.99]">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="20" height="14" x="2" y="5" rx="2" />
+            <path d="M2 10h20" />
+          </svg>
+          <span>Payer <b id="payTotal">0 FCFA</b> en ligne</span>
+        </button>
+        <p class="mt-3 text-center text-[13px] text-black/60">
+          Mobile Money (MTN, Moov, Celtiis) ou carte bancaire. Vous payez en toute sécurité sur la page de paiement certifiée : nous ne voyons jamais vos données bancaires.
+        </p>
+
+        <!-- Séparateur -->
+        <div class="my-6 flex items-center gap-4 text-[13px] text-black/40">
+          <span class="h-px flex-1 bg-black/10"></span>
+          <span>ou</span>
+          <span class="h-px flex-1 bg-black/10"></span>
+        </div>
+
+        <!-- Option Secondaire : WhatsApp -->
+        <button type="button" data-method="whatsapp" class="flex h-12 w-full items-center justify-center gap-2.5 rounded-full border border-black/25 bg-transparent text-[15px] font-medium text-ink transition hover:border-ink hover:bg-black/5">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
+          </svg>
+          Commander sur WhatsApp
+        </button>
+        <p class="mt-2 text-center text-[13px] text-black/55">
+          Vous réglez à la livraison. Nous confirmons les détails de votre commande directement sur WhatsApp.
+        </p>
+      </div>
+    </form>
+
+    <!-- Récapitulatif collé en haut sur grand écran -->
+    <aside aria-label="Récapitulatif de la commande" class="mt-14 rounded-2xl bg-[#F4F3EF] p-6 md:p-8 lg:sticky lg:top-8 lg:mt-0 lg:self-start">
+      <h2 class="serif text-[26px] text-ink">Récapitulatif</h2>
+      
+      <div id="sumItems" class="mt-5 divide-y divide-black/10">
+        <!-- Les articles sont injectés par checkout.js depuis le panier -->
+      </div>
+
+      <dl class="mt-6 space-y-2.5 text-[15px] border-t border-black/10 pt-5">
+        <div class="flex justify-between">
+          <dt class="text-black/60">Sous-total</dt>
+          <dd id="sumSub" class="font-medium text-ink">0 FCFA</dd>
+        </div>
+        <div class="flex justify-between">
+          <dt class="text-black/60">Livraison</dt>
+          <dd id="sumFee" class="font-medium text-ink">
+            {% if shop_settings.delivery_fee == 0 %}Offerte{% else %}{{ shop_settings.delivery_fee|fcfa }}{% endif %}
+          </dd>
+        </div>
+        <div class="flex justify-between border-t border-black/10 pt-3 text-[18px] font-semibold text-ink">
+          <dt>Total</dt>
+          <dd id="sumTotal">0 FCFA</dd>
+        </div>
+      </dl>
+
+      <button type="button" class="open-cart mt-6 inline-block text-[14px] underline underline-offset-4 text-black/70 hover:text-ink transition">
+        Modifier mon panier
+      </button>
+    </aside>
+
+  </div>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+  <script src="{% static 'js/checkout.js' %}"></script>
+{% endblock %}

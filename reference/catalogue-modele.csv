@@ -1,0 +1,29 @@
+﻿nom;prix;categorie;description;nouveaute;disponible;couleur;code_couleur;photo
+Aventure;25000;Homme;Pour le sport et les sorties.;oui;oui;Bleu nuit;#14243D;aventure-bleu.png
+Aventure;25000;Homme;Pour le sport et les sorties.;oui;oui;Noir;#1A1A1A;aventure-noir.png
+Aventure;25000;Homme;Pour le sport et les sorties.;oui;oui;Acier;#C9CDD1;aventure-acier.png
+Aventure;25000;Homme;Pour le sport et les sorties.;oui;oui;Or;#C9A96A;aventure-or.png
+Classique;28000;Mixte;Sobre, pour tous les jours.;oui;oui;Bleu nuit;#14243D;classique-bleu.png
+Classique;28000;Mixte;Sobre, pour tous les jours.;oui;oui;Noir;#1A1A1A;classique-noir.png
+Classique;28000;Mixte;Sobre, pour tous les jours.;oui;oui;Acier;#C9CDD1;classique-acier.png
+Classique;28000;Mixte;Sobre, pour tous les jours.;oui;oui;Or;#C9A96A;classique-or.png
+Chronographe;32000;Femme;Avec compteurs sur le cadran.;oui;non;Bleu nuit;#14243D;chronographe-bleu.png
+Chronographe;32000;Femme;Avec compteurs sur le cadran.;oui;non;Noir;#1A1A1A;chronographe-noir.png
+Chronographe;32000;Femme;Avec compteurs sur le cadran.;oui;non;Acier;#C9CDD1;chronographe-acier.png
+Chronographe;32000;Femme;Avec compteurs sur le cadran.;oui;non;Or;#C9A96A;chronographe-or.png
+L'Essentielle;22000;Femme;Modèle féminin sobre et polyvalent.;non;oui;Bleu nuit;#14243D;lessentielle-bleu.png
+L'Essentielle;22000;Femme;Modèle féminin sobre et polyvalent.;non;oui;Noir;#1A1A1A;lessentielle-noir.png
+L'Essentielle;22000;Femme;Modèle féminin sobre et polyvalent.;non;oui;Acier;#C9CDD1;lessentielle-acier.png
+L'Essentielle;22000;Femme;Modèle féminin sobre et polyvalent.;non;oui;Or;#C9A96A;lessentielle-or.png
+Nocturne;27000;Homme;Modèle masculin sobre et polyvalent.;non;oui;Bleu nuit;#14243D;nocturne-bleu.png
+Nocturne;27000;Homme;Modèle masculin sobre et polyvalent.;non;oui;Noir;#1A1A1A;nocturne-noir.png
+Nocturne;27000;Homme;Modèle masculin sobre et polyvalent.;non;oui;Acier;#C9CDD1;nocturne-acier.png
+Nocturne;27000;Homme;Modèle masculin sobre et polyvalent.;non;oui;Or;#C9A96A;nocturne-or.png
+Héritage;30000;Mixte;Modèle mixte sobre et polyvalent.;non;oui;Bleu nuit;#14243D;heritage-bleu.png
+Héritage;30000;Mixte;Modèle mixte sobre et polyvalent.;non;oui;Noir;#1A1A1A;heritage-noir.png
+Héritage;30000;Mixte;Modèle mixte sobre et polyvalent.;non;oui;Acier;#C9CDD1;heritage-acier.png
+Héritage;30000;Mixte;Modèle mixte sobre et polyvalent.;non;oui;Or;#C9A96A;heritage-or.png
+Océane;24000;Femme;Modèle féminin sobre et polyvalent.;non;non;Bleu nuit;#14243D;oceane-bleu.png
+Océane;24000;Femme;Modèle féminin sobre et polyvalent.;non;non;Noir;#1A1A1A;oceane-noir.png
+Océane;24000;Femme;Modèle féminin sobre et polyvalent.;non;non;Acier;#C9CDD1;oceane-acier.png
+Océane;24000;Femme;Modèle féminin sobre et polyvalent.;non;non;Or;#C9A96A;oceane-or.png

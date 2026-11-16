@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Foire Aux Questions (FAQ) — {{ shop_settings.shop_name }}{% endblock %}
+{% block meta_description %}Toutes les réponses à vos questions concernant la commande, la livraison à Cotonou, les paiements Mobile Money et la garantie de vos montres.{% endblock %}
+
+{% block navbar %}
+  {% include "components/navbar.html" with nav_variant="light" %}
+{% endblock %}
+
+{% block content %}
+<main class="mx-auto max-w-[1000px] px-6 pb-24 pt-4 md:px-8 md:pb-32">
+  
+  <!-- Fil d'Ariane -->
+  <nav aria-label="Fil d'Ariane" class="pb-6 pt-2 text-[13px] text-black/50">
+    <a href="{% url 'home' %}" class="transition hover:text-ink">Accueil</a>
+    <span aria-hidden="true" class="mx-1.5">/</span>
+    <span class="text-ink font-medium">FAQ</span>
+  </nav>
+
+  <div class="max-w-[720px]">
+    <div class="mb-4 inline-flex items-center gap-2 rounded-full border border-black/10 bg-black/[0.04] px-3.5 py-1 text-[12px] font-medium text-black/70">
+      <span class="h-1.5 w-1.5 rounded-full bg-gold"></span>
+      Aide & Renseignements
+    </div>
+    <h1 class="serif text-[40px] font-light leading-[1.05] tracking-[-0.03em] md:text-[60px] text-ink">
+      Foire Aux Questions
+    </h1>
+    <p class="mt-4 text-[16px] leading-[1.7] text-black/65">
+      Retrouvez ici les réponses détaillées à l'ensemble des questions courantes sur nos montres, vos commandes et notre service de livraison.
+    </p>
+  </div>
+
+  <div class="mt-12 space-y-4">
+    
+    <!-- Item 1 -->
+    <details class="group rounded-2xl border border-black/10 bg-white p-6 transition open:border-black/25 shadow-sm">
+      <summary class="flex cursor-pointer items-center justify-between text-[18px] font-medium text-ink list-none">
+        <span class="serif">Comment passer une commande sur le site ?</span>
+        <span class="ml-4 text-black/40 transition group-open:rotate-180">↓</span>
+      </summary>
+      <div class="mt-4 text-[14.5px] leading-relaxed text-black/70 border-t border-black/5 pt-4">
+        Choisissez votre montre dans la <a href="{% url 'shop' %}" class="underline hover:text-gold font-medium">Boutique</a>, sélectionnez votre couleur préférée et cliquez sur <b>Payer maintenant</b> ou <b>Ajouter au panier</b>. Sur la page de commande, renseignez votre nom, numéro de téléphone (10 chiffres) et adresse de livraison à Cotonou. Vous pouvez alors régler directement en ligne ou finaliser sur WhatsApp.
+      </div>
+    </details>
+
+    <!-- Item 2 -->
+    <details class="group rounded-2xl border border-black/10 bg-white p-6 transition open:border-black/25 shadow-sm">
+      <summary class="flex cursor-pointer items-center justify-between text-[18px] font-medium text-ink list-none">
+        <span class="serif">Quels sont les moyens de paiement acceptés ?</span>
+        <span class="ml-4 text-black/40 transition group-open:rotate-180">↓</span>
+      </summary>
+      <div class="mt-4 text-[14.5px] leading-relaxed text-black/70 border-t border-black/5 pt-4">
+        Nous privilégions le paiement en ligne sécurisé via notre partenaire certifié <b>FedaPay</b> :
+        <ul class="mt-2 list-disc pl-5 space-y-1">
+          <li><b>Mobile Money</b> : MTN Mobile Money, Moov Money et Celtiis Cash.</li>
+          <li><b>Cartes bancaires</b> : Visa et Mastercard.</li>
+          <li><b>Paiement à la livraison</b> : disponible en optant pour la commande via WhatsApp.</li>
+        </ul>
+      </div>
+    </details>
+
+    <!-- Item 3 -->
+    <details class="group rounded-2xl border border-black/10 bg-white p-6 transition open:border-black/25 shadow-sm">
+      <summary class="flex cursor-pointer items-center justify-between text-[18px] font-medium text-ink list-none">
+        <span class="serif">Quels sont les délais et zones de livraison ?</span>
+        <span class="ml-4 text-black/40 transition group-open:rotate-180">↓</span>
+      </summary>
+      <div class="mt-4 text-[14.5px] leading-relaxed text-black/70 border-t border-black/5 pt-4">
+        Nous livrons dans toute la ville de <b>Cotonou</b> ainsi que dans les communes environnantes (Abomey-Calavi, Akpakpa, Godomey, Porto-Novo, etc.). Les commandes passées avant 14h sont généralement livrées le jour même ou sous 24h ouvrées.
+      </div>
+    </details>
+
+    <!-- Item 4 -->
+    <details class="group rounded-2xl border border-black/10 bg-white p-6 transition open:border-black/25 shadow-sm">
+      <summary class="flex cursor-pointer items-center justify-between text-[18px] font-medium text-ink list-none">
+        <span class="serif">Que signifie la mention « Indisponible » sur un article ?</span>
+        <span class="ml-4 text-black/40 transition group-open:rotate-180">↓</span>
+      </summary>
+      <div class="mt-4 text-[14.5px] leading-relaxed text-black/70 border-t border-black/5 pt-4">
+        Un modèle étiqueté « Indisponible » est momentanément en rupture de stock. Vous pouvez cliquer sur le lien WhatsApp de sa fiche produit pour être averti en priorité dès son réapprovisionnement.
+      </div>
+    </details>
+
+    <!-- Item 5 -->
+    <details class="group rounded-2xl border border-black/10 bg-white p-6 transition open:border-black/25 shadow-sm">
+      <summary class="flex cursor-pointer items-center justify-between text-[18px] font-medium text-ink list-none">
+        <span class="serif">Quelle est la politique de retour ou d'échange ?</span>
+        <span class="ml-4 text-black/40 transition group-open:rotate-180">↓</span>
+      </summary>
+      <div class="mt-4 text-[14.5px] leading-relaxed text-black/70 border-t border-black/5 pt-4">
+        Vous disposez d'un délai de 48 heures après réception pour signaler une non-conformité ou un problème technique. L'article doit être retourné dans son écrin d'origine avec l'ensemble de ses protections. Consultez nos <a href="{% url 'returns' %}" class="underline hover:text-gold font-medium">Conditions de retours</a> pour tous les détails.
+      </div>
+    </details>
+
+  </div>
+
+  <!-- Besoin d'aide supplémentaire -->
+  <div class="mt-14 rounded-3xl bg-[#FAF9F5] p-8 border border-black/10 text-center shadow-sm">
+    <h3 class="serif text-[24px] text-ink">Vous n'avez pas trouvé votre réponse ?</h3>
+    <p class="mt-2 text-[14.5px] text-black/60">Notre équipe est disponible 6j/7 pour vous renseigner.</p>
+    <a href="{% url 'contact' %}" class="mt-5 inline-flex h-11 items-center rounded-full bg-ink px-6 text-[14px] font-medium text-white transition hover:bg-gold hover:text-black">
+      Contacter un conseiller
+    </a>
+  </div>
+
+</main>
+{% endblock %}

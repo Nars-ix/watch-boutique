@@ -1,0 +1,297 @@
+{% extends "admin/base.html" %}
+{% load static shop_extras %}
+
+{% block title %}Importer : {{ product.name }} | {{ shop_settings.shop_name }}{% endblock %}
+
+{% block breadcrumbs %}
+<nav class="admin-breadcrumbs" aria-label="Fil d'Ariane">
+    <a href="{% url 'admin:index' %}">Tableau de bord</a>
+    <span>/</span>
+    <a href="{% url 'admin:shop_cjdropshipping' %}">Montres CJ Dropshipping</a>
+    <span>/</span>
+    <span style="color:var(--ink);font-weight:600;">{{ product.name|truncatechars:40 }}</span>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div style="max-width:1120px;display:flex;flex-direction:column;gap:28px;">
+
+    <!-- En-tête -->
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;">
+        <div>
+            <a href="{% url 'admin:shop_cjdropshipping' %}" style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin-bottom:8px;">
+                &larr; Retour au catalogue CJ Dropshipping
+            </a>
+            <h1 class="serif" style="font-size:32px;margin:0;">Configuration avant importation</h1>
+        </div>
+    </div>
+
+    <!-- Formulaire d'importation -->
+    <form method="post" action="{% url 'admin:shop_cjdropshipping_import' %}" id="importForm">
+        {% csrf_token %}
+        <input type="hidden" name="pid" value="{{ product.pid }}" />
+
+        <div style="display:grid;grid-template-columns:360px 1fr;gap:28px;align-items:start;">
+            
+            <!-- Colonne gauche : Photos & Détails CJ -->
+            <div style="display:flex;flex-direction:column;gap:18px;">
+                
+                <!-- Grande photo principale -->
+                <div style="background:#fff;border-radius:20px;border:1px solid var(--line);padding:14px;box-shadow:0 1px 3px rgba(0,0,0,0.02);">
+                    <div style="width:100%;aspect-ratio:1/1;background:#f5f5f5;border-radius:14px;overflow:hidden;display:grid;place-items:center;">
+                        {% if product.images %}
+                            <img id="mainPreviewImg" src="{{ product.images.0 }}" alt="{{ product.name }}" style="width:100%;height:100%;object-fit:cover;" />
+                        {% else %}
+                            <div style="color:var(--muted);font-size:13px;">Aucune photo disponible</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Vignettes des photos supplémentaires -->
+                    {% if product.images|length > 1 %}
+                    <div style="display:flex;gap:8px;margin-top:12px;overflow-x:auto;padding-bottom:4px;">
+                        {% for img_url in product.images|slice:":6" %}
+                        <img 
+                            src="{{ img_url }}" 
+                            alt="Photo" 
+                            style="width:52px;height:52px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:pointer;"
+                            onclick="document.getElementById('mainPreviewImg').src='{{ img_url }}';"
+                        />
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Informations techniques CJ -->
+                <div style="background:#fff;border-radius:20px;border:1px solid var(--line);padding:20px;box-shadow:0 1px 3px rgba(0,0,0,0.02);font-size:13.5px;">
+                    <h3 class="serif" style="font-size:18px;margin:0 0 12px;border-bottom:1px solid var(--line);padding-bottom:8px;">Fiche technique CJ</h3>
+                    
+                    <div style="display:grid;gap:10px;">
+                        <div style="display:flex;justify-content:space-between;">
+                            <span style="color:var(--muted);">Identifiant CJ (PID)</span>
+                            <span style="font-family:monospace;font-weight:600;">{{ product.pid }}</span>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;">
+                            <span style="color:var(--muted);">Catégorie</span>
+                            <span>{{ product.category_name }}</span>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;">
+                            <span style="color:var(--muted);">Prix fournisseur</span>
+                            <span style="font-weight:600;color:var(--ink);">${{ product.sell_price_usd }} USD</span>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;">
+                            <span style="color:var(--muted);">Variantes trouvées</span>
+                            <span style="font-weight:600;">{{ product.variants|length }}</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Colonne droite : Champs éditables de la montre -->
+            <div style="display:flex;flex-direction:column;gap:24px;">
+
+                <div style="background:#fff;border-radius:20px;border:1px solid var(--line);padding:26px;box-shadow:0 1px 3px rgba(0,0,0,0.02);display:flex;flex-direction:column;gap:20px;">
+                    
+                    <h2 class="serif" style="font-size:24px;margin:0;border-bottom:1px solid var(--line);padding-bottom:12px;">
+                        Paramètres de la montre
+                    </h2>
+
+                    <!-- Nom de la montre -->
+                    <div>
+                        <label style="display:block;font-size:13.5px;font-weight:600;margin-bottom:6px;color:var(--ink);">
+                            Nom de la montre sur la boutique <span style="color:#C5221F;">*</span>
+                        </label>
+                        <input 
+                            type="text" 
+                            name="name" 
+                            value="{{ product.name|truncatechars:95 }}" 
+                            required 
+                            maxlength="100"
+                            style="width:100%;height:44px;border-radius:12px;border:1px solid var(--line);padding:0 14px;font-size:14.5px;background:#FAF9F5;"
+                        />
+                        <span class="help" style="margin-top:4px;font-size:12px;color:var(--muted);">
+                            Nom visible par vos clients. Vous pouvez le raccourcir ou lui donner un nom français prestigieux.
+                        </span>
+                    </div>
+
+                    <!-- Prix en FCFA & Catégorie -->
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;">
+                        
+                        <!-- Prix en FCFA -->
+                        <div>
+                            <label style="display:block;font-size:13.5px;font-weight:600;margin-bottom:6px;color:var(--ink);">
+                                Prix de vente (FCFA) <span style="color:#C5221F;">*</span>
+                            </label>
+                            <input 
+                                type="number" 
+                                name="price" 
+                                value="{{ product.estimated_fcfa }}" 
+                                required 
+                                min="1000" 
+                                step="500"
+                                style="width:100%;height:44px;border-radius:12px;border:1px solid var(--line);padding:0 14px;font-size:15px;font-weight:600;background:#FAF9F5;"
+                            />
+                            <span class="help" style="margin-top:4px;font-size:12px;color:var(--muted);">
+                                Calculé automatiquement : prix USD converti en FCFA avec votre marge.
+                            </span>
+                        </div>
+
+                        <!-- Catégorie / Genre -->
+                        <div>
+                            <label style="display:block;font-size:13.5px;font-weight:600;margin-bottom:6px;color:var(--ink);">
+                                Catégorie / Genre <span style="color:#C5221F;">*</span>
+                            </label>
+                            <select name="gender" style="width:100%;height:44px;border-radius:12px;border:1px solid var(--line);padding:0 14px;font-size:14px;background:#FAF9F5;">
+                                <option value="Homme" {% if product.suggested_gender == "Homme" %}selected{% endif %}>Homme</option>
+                                <option value="Femme" {% if product.suggested_gender == "Femme" %}selected{% endif %}>Femme</option>
+                                <option value="Mixte" {% if product.suggested_gender == "Mixte" %}selected{% endif %}>Mixte</option>
+                            </select>
+                            <span class="help" style="margin-top:4px;font-size:12px;color:var(--muted);">
+                                Détermine où la montre apparaîtra dans les filtres de la boutique.
+                            </span>
+                        </div>
+
+                    </div>
+
+                    <!-- Description courte -->
+                    <div>
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                            <label style="font-size:13.5px;font-weight:600;color:var(--ink);">
+                                Description courte
+                            </label>
+                            <span id="descCounter" style="font-size:12px;color:var(--muted);">0 / 90</span>
+                        </div>
+                        <input 
+                            type="text" 
+                            id="descInput"
+                            name="description" 
+                            value="{{ product.short_desc|truncatechars:90 }}" 
+                            maxlength="90"
+                            style="width:100%;height:44px;border-radius:12px;border:1px solid var(--line);padding:0 14px;font-size:14px;background:#FAF9F5;"
+                        />
+                        <span class="help" style="margin-top:4px;font-size:12px;color:var(--muted);">
+                            90 caractères maximum. Affichée sur la carte de la montre et dans la boutique.
+                        </span>
+                    </div>
+
+                    <!-- Options de statut -->
+                    <div style="display:flex;flex-wrap:wrap;gap:24px;background:#FAF9F5;padding:16px;border-radius:14px;border:1px solid var(--line);">
+                        <label style="display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;font-weight:500;">
+                            <input type="checkbox" name="is_available" value="1" checked style="width:18px;height:18px;accent-color:var(--ink);" />
+                            <span>Disponible immédiatement à la vente</span>
+                        </label>
+
+                        <label style="display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;font-weight:500;">
+                            <input type="checkbox" name="is_new" value="1" style="width:18px;height:18px;accent-color:var(--ink);" />
+                            <span>Mettre en avant dans « Nos nouveautés » (accueil)</span>
+                        </label>
+                    </div>
+
+                </div>
+
+                <!-- Déclinaisons de couleurs (WatchColor) -->
+                <div style="background:#fff;border-radius:20px;border:1px solid var(--line);padding:26px;box-shadow:0 1px 3px rgba(0,0,0,0.02);">
+                    
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;border-bottom:1px solid var(--line);padding-bottom:12px;">
+                        <div>
+                            <h2 class="serif" style="font-size:22px;margin:0;">Déclinaisons de couleurs ({{ product.variants|length }})</h2>
+                            <p style="color:var(--muted);font-size:13px;margin:2px 0 0;">
+                                Cochez les couleurs que vous souhaitez importer. Chaque déclinaison aura sa photo et sa pastille.
+                            </p>
+                        </div>
+                    </div>
+
+                    {% if product.variants %}
+                    <div style="display:grid;gap:12px;">
+                        {% for var in product.variants %}
+                        <div style="display:flex;align-items:center;gap:14px;background:#FAF9F5;border-radius:14px;padding:10px 14px;border:1px solid var(--line);">
+                            
+                            <!-- Case à cocher -->
+                            <input 
+                                type="checkbox" 
+                                name="selected_variants" 
+                                value="{{ var.vid }}" 
+                                checked 
+                                style="width:18px;height:18px;accent-color:var(--ink);" 
+                            />
+
+                            <!-- Vignette photo variante -->
+                            <div style="width:44px;height:44px;border-radius:8px;overflow:hidden;background:#eee;border:1px solid var(--line);flex-shrink:0;">
+                                {% if var.image_url %}
+                                    <img src="{{ var.image_url }}" alt="{{ var.color_name }}" style="width:100%;height:100%;object-fit:cover;" />
+                                {% endif %}
+                            </div>
+
+                            <!-- Pastille de couleur -->
+                            <div style="width:22px;height:22px;border-radius:99px;background:{{ var.hex_color }};border:1px solid rgba(0,0,0,0.15);flex-shrink:0;" title="{{ var.hex_color }}"></div>
+
+                            <!-- Nom couleur traduit -->
+                            <div style="flex-grow:1;">
+                                <div style="font-size:14px;font-weight:600;color:var(--ink);">
+                                    {{ var.color_name }}
+                                </div>
+                                <div style="font-size:12px;color:var(--muted);">
+                                    Original : {{ var.key }}
+                                </div>
+                            </div>
+
+                            <!-- Prix USD -->
+                            <div style="font-size:13px;color:var(--muted);font-weight:500;">
+                                ${{ var.sell_price_usd }}
+                            </div>
+
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                        <p style="color:var(--muted);font-size:13.5px;margin:0;">
+                            Aucune variante distincte trouvée. La photo principale sera utilisée pour le modèle unique.
+                        </p>
+                    {% endif %}
+
+                </div>
+
+                <!-- Bouton d'action principal -->
+                <div style="background:#fff;border-radius:20px;border:1px solid var(--line);padding:20px 24px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 10px 30px rgba(0,0,0,0.06);position:sticky;bottom:20px;z-index:20;">
+                    <a href="{% url 'admin:shop_cjdropshipping' %}" class="btn" style="background:#FAF9F5;border:1px solid var(--line);height:44px;padding:0 20px;">
+                        Annuler
+                    </a>
+
+                    <button type="submit" id="submitBtn" class="btn btn-primary" style="height:46px;padding:0 28px;font-size:15px;background:var(--ink);color:#fff;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                        <span>Importer cette montre dans la boutique</span>
+                    </button>
+                </div>
+
+            </div>
+
+        </div>
+    </form>
+
+</div>
+
+<script>
+    // Compteur de caractères pour la description courte
+    const descInput = document.getElementById('descInput');
+    const descCounter = document.getElementById('descCounter');
+    function updateCounter() {
+        if (descInput && descCounter) {
+            descCounter.textContent = descInput.value.length + ' / 90';
+        }
+    }
+    if (descInput) {
+        descInput.addEventListener('input', updateCounter);
+        updateCounter();
+    }
+
+    // Feedback visuel pendant le téléchargement des images
+    const form = document.getElementById('importForm');
+    const btn = document.getElementById('submitBtn');
+    if (form && btn) {
+        form.addEventListener('submit', function() {
+            btn.disabled = true;
+            btn.innerHTML = '<span style="display:inline-block;animation:spin 1s linear infinite;">⏳</span> Téléchargement des photos et création en cours...';
+        });
+    }
+</script>
+{% endblock %}

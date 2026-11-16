@@ -1,0 +1,84 @@
+{% load static %}
+<section id="accueil" class="relative overflow-hidden bg-[#0B0D0E] text-white">
+  <!-- 📷 Arrière-plan du hero -->
+  <img src="{% static 'img/hero-bg.jpg' %}" alt="" aria-hidden="true" width="1920" height="1080" class="pointer-events-none absolute inset-0 h-full w-full object-cover" />
+  <!-- Léger voile à gauche pour garder le texte parfaitement lisible -->
+  <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0B0D0E]/80 via-[#0B0D0E]/40 to-transparent"></div>
+
+  <div class="relative mx-auto grid max-w-[1440px] grid-cols-1 items-center gap-8 px-6 pb-12 pt-[130px] md:min-h-[760px] md:grid-cols-12 md:px-8 md:pb-16 md:pt-[120px]">
+    <!-- Texte à gauche -->
+    <div class="md:col-span-7">
+      <div class="mb-7 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-3.5 py-1.5 backdrop-blur-sm">
+        <span class="h-1.5 w-1.5 rounded-full bg-gold"></span>
+        <span class="text-[11px] uppercase tracking-[0.12em] text-white/70">Boutique de montres à {{ shop_settings.city|default:"Cotonou" }}</span>
+      </div>
+
+      <h1 class="hero-title serif font-light text-white">
+        L'élégance du temps,<br />
+        à votre poignet.
+      </h1>
+
+      <p class="mt-6 max-w-[46ch] text-[15px] leading-[1.7] text-white/65 md:text-[16px]">
+        Montres pour homme, femme et mixtes, du classique au sport. Choisissez votre modèle et votre couleur, puis commandez en ligne ou sur WhatsApp.
+      </p>
+
+      <!-- Les deux boutons demandés : Blanc (Découvrir la collection) et Noir (En savoir plus) -->
+      <div class="mt-8 flex flex-wrap items-center gap-3">
+        <a href="{% url 'shop' %}" class="inline-flex h-[46px] items-center gap-2 rounded-full bg-white px-6 text-[14px] font-medium text-black transition hover:bg-gold">
+          Découvrir la collection
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 7h10v10" />
+            <path d="M7 17 17 7" />
+          </svg>
+        </a>
+
+        <a href="#atouts" class="inline-flex h-[46px] items-center rounded-full border border-white/15 bg-white/[0.06] px-6 text-[14px] font-medium text-white transition hover:bg-white/15">
+          En savoir plus
+        </a>
+      </div>
+
+      <!-- Réassurance : Avis clients & Livraison -->
+      <div class="mt-12 flex flex-wrap items-center gap-6 md:mt-16">
+        <div class="flex items-center">
+          <div class="flex -space-x-2">
+            <div class="grid h-8 w-8 place-items-center rounded-full border-2 border-[#0B0D0E] bg-[#E8DCC8] text-[11px] font-semibold text-black">AK</div>
+            <div class="grid h-8 w-8 place-items-center rounded-full border-2 border-[#0B0D0E] bg-[#C7D2D4] text-[11px] font-semibold text-black">MT</div>
+            <div class="grid h-8 w-8 place-items-center rounded-full border-2 border-[#0B0D0E] bg-[#D4C7C7] text-[11px] font-semibold text-black">JL</div>
+            <div class="grid h-8 w-8 place-items-center rounded-full border-2 border-[#0B0D0E] bg-white/10 text-white">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14" />
+                <path d="M12 5v14" />
+              </svg>
+            </div>
+          </div>
+          <div class="ml-3">
+            <div class="flex items-center gap-1 text-[12px] text-gold" aria-label="Note de 4,9 sur 5">
+              ★★★★★ <span class="ml-1 text-[13px] font-medium text-white">4,9/5</span>
+            </div>
+            <div class="text-[12px] text-white/50">de 2 743 clients</div>
+          </div>
+        </div>
+
+        <div class="hidden h-8 w-px bg-white/10 md:block"></div>
+
+        <div class="flex items-center gap-3 text-[13px] text-white/65">
+          <span class="grid h-9 w-9 place-items-center rounded-full bg-white/10">
+            <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" />
+              <path d="M15 18H9" />
+              <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14" />
+              <circle cx="17" cy="18" r="2" />
+              <circle cx="7" cy="18" r="2" />
+            </svg>
+          </span>
+          Livraison à {{ shop_settings.city|default:"Cotonou" }} et environs
+        </div>
+      </div>
+    </div>
+
+    <!-- Montre à droite (visuel décoratif) -->
+    <div class="md:col-span-5">
+      <img src="{% static 'img/hero-watch.png' %}" alt="Montre {{ shop_settings.shop_name }}" width="520" height="640" class="mx-auto block max-h-[420px] w-auto max-w-full object-contain md:max-h-[580px]" />
+    </div>
+  </div>
+</section>

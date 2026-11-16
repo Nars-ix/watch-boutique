@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% load shop_extras static %}
+
+{% block title %}Commande {{ order.ref }} — {{ shop_settings.shop_name }}{% endblock %}
+
+{% block navbar %}
+  {% include "components/navbar.html" with nav_variant="light" %}
+{% endblock %}
+
+{% block content %}
+<main class="mx-auto max-w-[760px] px-6 pb-24 pt-4 md:pb-32">
+  
+  <!-- Fil d'Ariane -->
+  <nav aria-label="Fil d'Ariane" class="pb-6 pt-2 text-[13px] text-black/50">
+    <a href="{% url 'home' %}" class="transition hover:text-ink">Accueil</a>
+    <span aria-hidden="true" class="mx-1.5">/</span>
+    <span class="text-ink font-medium">Confirmation de commande</span>
+  </nav>
+
+  <!-- Section Statut Dynamique -->
+  <section id="orderStatusSection" data-order-ref="{{ order.ref }}" data-order-payment-status="{{ order.payment_status }}" aria-live="polite">
+    
+    {% if state_key == 'paye' %}
+      <!-- ÉTAT 1 : PAIEMENT REÇU -->
+      <div class="grid h-16 w-16 place-items-center rounded-full bg-[#E6F2EA] text-[#1F6B3A]">
+        <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+      </div>
+      <h1 class="serif mt-6 text-[40px] font-light leading-[1.05] tracking-[-0.03em] md:text-[56px] text-ink">
+        Paiement reçu. Merci !
+      </h1>
+      <p class="mt-4 max-w-[52ch] text-[16px] leading-[1.75] text-black/60">
+        Votre commande <b>{{ order.ref }}</b> est confirmée et réglée. Notre équipe prépare votre colis et vous contacte sur WhatsApp pour organiser la livraison.
+      </p>
+      <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+        <a href="{% url 'shop' %}" class="flex h-14 items-center justify-center rounded-full bg-ink px-8 text-[15px] font-medium text-white shadow-md transition hover:bg-gold hover:text-ink">
+          Retour à la boutique
+        </a>
+      </div>
+
+    {% elif state_key == 'attente' %}
+      <!-- ÉTAT 2 : EN ATTENTE -->
+      <div class="grid h-16 w-16 place-items-center rounded-full bg-[#F6EFDD] text-[#8A6D3B]">
+        <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <polyline points="12 7 12 12 15 14" />
+        </svg>
+      </div>
+      <h1 class="serif mt-6 text-[40px] font-light leading-[1.05] tracking-[-0.03em] md:text-[56px] text-ink">
+        Paiement en cours de vérification
+      </h1>
+      <p class="mt-4 max-w-[52ch] text-[16px] leading-[1.75] text-black/60">
+        Nous attendons la confirmation de votre opérateur pour la commande <b>{{ order.ref }}</b>. Si vous avez validé le paiement sur votre téléphone, patientez quelques instants : cette page se met à jour toute seule.
+      </p>
+      <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+        <button type="button" onclick="window.location.reload();" class="flex h-14 items-center justify-center rounded-full bg-ink px-8 text-[15px] font-medium text-white shadow-md transition hover:bg-gold hover:text-ink">
+          Actualiser
+        </button>
+        <a href="{{ wa_url }}" target="_blank" rel="noopener" class="flex h-14 items-center justify-center rounded-full border border-black/20 px-8 text-[15px] font-medium text-ink transition hover:border-ink hover:bg-black/5">
+          Finaliser sur WhatsApp
+        </a>
+      </div>
+
+    {% elif state_key == 'echec' %}
+      <!-- ÉTAT 3 : PAIEMENT ÉCHOUÉ -->
+      <div class="grid h-16 w-16 place-items-center rounded-full bg-[#F8E4E1] text-[#B3261E]">
+        <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </div>
+      <h1 class="serif mt-6 text-[40px] font-light leading-[1.05] tracking-[-0.03em] md:text-[56px] text-ink">
+        Le paiement n'a pas abouti
+      </h1>
+      <p class="mt-4 max-w-[52ch] text-[16px] leading-[1.75] text-black/60">
+        Votre commande <b>{{ order.ref }}</b> est bien enregistrée, mais le paiement a été interrompu ou n'a pas été validé. Vous pouvez réessayer en toute sécurité ou basculer vers un paiement à la livraison sur WhatsApp.
+      </p>
+      <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+        <a href="{% url 'retry_payment' order.ref %}" class="flex h-14 items-center justify-center rounded-full bg-ink px-8 text-[15px] font-medium text-white shadow-md transition hover:bg-gold hover:text-ink">
+          Réessayer le paiement
+        </a>
+        <a href="{% url 'switch_to_whatsapp' order.ref %}" class="flex h-14 items-center justify-center rounded-full border border-black/20 px-8 text-[15px] font-medium text-ink transition hover:border-ink hover:bg-black/5">
+          Finaliser sur WhatsApp
+        </a>
+      </div>
+
+    {% else %}
+      <!-- ÉTAT 4 : WHATSAPP (À RÉGLER À LA LIVRAISON) -->
+      <div class="grid h-16 w-16 place-items-center rounded-full bg-[#E4F1EC] text-[#1F6B3A]">
+        <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
+        </svg>
+      </div>
+      <h1 class="serif mt-6 text-[40px] font-light leading-[1.05] tracking-[-0.03em] md:text-[56px] text-ink">
+        Commande enregistrée
+      </h1>
+      <p class="mt-4 max-w-[52ch] text-[16px] leading-[1.75] text-black/60">
+        Envoyez le message prérempli sur WhatsApp pour que notre équipe confirme votre commande <b>{{ order.ref }}</b>. Vous réglerez le montant total à la livraison.
+      </p>
+      <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+        <a href="{{ wa_url }}" target="_blank" rel="noopener" class="flex h-14 items-center justify-center rounded-full bg-ink px-8 text-[15px] font-medium text-white transition hover:bg-gold hover:text-ink shadow-md">
+          Ouvrir WhatsApp
+        </a>
+        <a href="{% url 'retry_payment' order.ref %}" class="flex h-14 items-center justify-center rounded-full border border-black/20 px-8 text-[15px] font-medium text-ink transition hover:border-ink hover:bg-black/5">
+          Payer en ligne plutôt
+        </a>
+      </div>
+    {% endif %}
+
+  </section>
+
+  <!-- Récapitulatif de la commande -->
+  <section aria-label="Détail de votre commande" class="mt-14 rounded-2xl bg-[#F4F3EF] p-6 md:p-8">
+    <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-black/10 pb-4">
+      <h2 class="serif text-[26px] text-ink">Commande {{ order.ref }}</h2>
+      <span class="text-[13px] font-medium px-3 py-1 rounded-full {% if order.payment_status == 'paye' %}bg-emerald-100 text-emerald-800{% elif order.payment_status == 'en_attente' %}bg-amber-100 text-amber-800{% elif order.payment_status == 'echoue' %}bg-red-100 text-red-800{% else %}bg-slate-200 text-slate-800{% endif %}">
+        {{ order.get_payment_status_display }}
+      </span>
+    </div>
+
+    <!-- Liste des articles -->
+    <div class="mt-4 divide-y divide-black/10">
+      {% for item in order.items.all %}
+        <div class="flex items-start justify-between gap-4 py-3 text-[15px]">
+          <div>
+            <span class="font-medium text-ink">{{ item.watch_name }}</span>
+            {% if item.color_name %}<span class="text-black/50 text-[13px] block">Couleur : {{ item.color_name }}</span>{% endif %}
+            <span class="text-black/50 text-[13px]">Quantité : {{ item.quantity }}</span>
+          </div>
+          <span class="shrink-0 font-medium text-ink">{{ item.line_total|fcfa }}</span>
+        </div>
+      {% endfor %}
+    </div>
+
+    <!-- Totaux -->
+    <dl class="mt-4 space-y-2 border-t border-black/10 pt-4 text-[14px]">
+      <div class="flex justify-between">
+        <dt class="text-black/60">Sous-total</dt>
+        <dd class="font-medium text-ink">{{ order.subtotal|fcfa }}</dd>
+      </div>
+      <div class="flex justify-between">
+        <dt class="text-black/60">Livraison</dt>
+        <dd class="font-medium text-ink">{% if order.delivery_fee == 0 %}Offerte{% else %}{{ order.delivery_fee|fcfa }}{% endif %}</dd>
+      </div>
+      <div class="flex justify-between border-t border-black/10 pt-3 text-[18px] font-semibold text-ink">
+        <dt>Total</dt>
+        <dd>{{ order.total|fcfa }}</dd>
+      </div>
+    </dl>
+
+    <!-- Coordonnées de livraison -->
+    <div class="mt-6 border-t border-black/10 pt-4 text-[14px] text-black/65 leading-relaxed">
+      <p><b>Destinataire :</b> {{ order.customer_name }} &middot; {{ order.customer_phone }}</p>
+      <p><b>Adresse :</b> {{ order.district }}, {{ order.address }}</p>
+      {% if order.note %}<p><b>Précision :</b> {{ order.note }}</p>{% endif %}
+    </div>
+  </section>
+
+</main>
+{% endblock %}
+
+{% block extra_js %}
+  <script src="{% static 'js/checkout.js' %}"></script>
+{% endblock %}

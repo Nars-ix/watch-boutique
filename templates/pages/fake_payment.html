@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load shop_extras %}
+
+{% block title %}Simulateur de Paiement — {{ shop_settings.shop_name }}{% endblock %}
+
+{% block navbar %}
+  {% include "components/navbar.html" with nav_variant="light" %}
+{% endblock %}
+
+{% block content %}
+<main class="mx-auto max-w-[560px] px-6 py-20 text-center">
+  <div class="rounded-3xl border border-black/10 bg-white p-8 shadow-xl">
+    <div class="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-full bg-gold/20 text-gold">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect width="20" height="14" x="2" y="5" rx="2" />
+        <path d="M2 10h20" />
+      </svg>
+    </div>
+
+    <h1 class="serif text-[28px] text-ink font-normal">Simulateur de Paiement Local</h1>
+    <p class="mt-2 text-[14px] text-black/55">Environnement de test (FakeProvider)</p>
+
+    <div class="my-6 rounded-2xl bg-paper p-4 text-left text-[14px] space-y-1.5 border border-black/5">
+      <div class="flex justify-between"><span class="text-black/50">Commande</span><span class="font-semibold text-ink">{{ order.ref }}</span></div>
+      <div class="flex justify-between"><span class="text-black/50">Client</span><span class="font-medium text-ink">{{ order.customer_name }}</span></div>
+      <div class="flex justify-between"><span class="text-black/50">Montant</span><span class="font-bold text-ink">{{ order.total|fcfa }}</span></div>
+    </div>
+
+    <form method="post" class="space-y-3">
+      {% csrf_token %}
+      <button type="submit" name="action" value="success" class="flex h-12 w-full items-center justify-center rounded-full bg-[#137333] font-semibold text-white transition hover:bg-[#0d5926]">
+        &check; Simuler un paiement RÉUSSI
+      </button>
+      <button type="submit" name="action" value="failure" class="flex h-12 w-full items-center justify-center rounded-full bg-[#C5221F] font-semibold text-white transition hover:bg-[#a11a17]">
+        &times; Simuler un paiement ÉCHOUÉ
+      </button>
+    </form>
+  </div>
+</main>
+{% endblock %}

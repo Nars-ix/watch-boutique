@@ -1,0 +1,14 @@
+<section id="nouveautes" class="mx-auto max-w-[1440px] px-6 py-20 md:px-8 md:py-24">
+  <div class="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+    <h2 class="section-title serif font-normal text-ink">Nos nouveautés</h2>
+    {% include "components/cta_button.html" with cta_href="/boutique/" cta_label="Voir toute la boutique" %}
+  </div>
+
+  <div class="-mx-6 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 [scrollbar-width:none] sm:mx-0 sm:mt-12 sm:grid sm:grid-cols-3 sm:gap-6 sm:overflow-visible sm:px-0 md:gap-8">
+    {% for watch in new_arrivals %}
+      {% include "components/watch_card.html" with watch=watch card_variant="nouveaute" %}
+    {% empty %}
+      <p class="col-span-3 text-center text-black/50 py-10">Aucune nouveauté pour le moment.</p>
+    {% endfor %}
+  </div>
+</section>

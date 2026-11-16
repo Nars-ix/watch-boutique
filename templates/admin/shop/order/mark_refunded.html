@@ -1,0 +1,36 @@
+{% extends "admin/base_site.html" %}
+{% load shop_extras %}
+
+{% block content %}
+<div style="max-width:640px;background:#fff;padding:32px;border:1px solid var(--line);border-radius:24px;box-shadow:0 1px 4px rgba(0,0,0,0.02);">
+    <h1 class="serif" style="font-size:28px;margin:0 0 8px;">Remboursement manuel</h1>
+    <p style="color:var(--muted);font-size:14px;margin:0 0 20px;">
+        Commande <b>{{ order.ref }}</b> &middot; Client : <b>{{ order.customer_name }}</b> ({{ order.customer_phone }})
+    </p>
+
+    <div style="background:var(--paper);border-radius:14px;padding:16px 20px;margin-bottom:24px;display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:14px;color:var(--muted);">Montant initial :</span>
+        <b class="serif" style="font-size:24px;color:var(--ink);">{{ order.total|fcfa }}</b>
+    </div>
+    
+    <div style="background:#FCE8E6;border-radius:14px;padding:14px 18px;margin-bottom:24px;font-size:13.5px;color:#C5221F;line-height:1.5;">
+        Cette action enregistre que la commande a été remboursée au client. N'oubliez pas d'effectuer le remboursement effectif depuis le tableau de bord de votre opérateur.
+    </div>
+
+    <form method="post" style="display:flex;flex-direction:column;gap:18px;">
+        {% csrf_token %}
+        <div>
+            <label for="id_note" style="display:block;font-weight:600;margin-bottom:8px;font-size:14px;">Motif du remboursement :</label>
+            <textarea id="id_note" name="note" rows="3" style="width:100%;border-radius:16px;border:1px solid rgba(0,0,0,0.15);padding:12px 16px;font-size:14px;" placeholder="Ex. Article retourné sous 48h, montant restitué via Mobile Money."></textarea>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center;">
+            <button type="submit" class="btn btn-primary" style="background:#C5221F !important;">
+                Marquer comme remboursée
+            </button>
+            <a href="{% url 'admin:shop_order_change' order.id %}" class="btn btn-ghost">
+                Annuler
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

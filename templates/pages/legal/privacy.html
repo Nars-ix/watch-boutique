@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Politique de Confidentialité — {{ shop_settings.shop_name }}{% endblock %}
+
+{% block navbar %}
+  {% include "components/navbar.html" with nav_variant="light" %}
+{% endblock %}
+
+{% block content %}
+<main class="mx-auto max-w-[800px] px-6 py-16 md:py-24">
+  <div class="mb-8 rounded-lg bg-amber-50 p-4 border border-amber-200 text-[13px] text-amber-800">
+    <b>Note légale :</b> Ce document constitue un modèle provisoire, à faire valider par le client / responsable légal de {{ shop_settings.shop_name }}.
+  </div>
+
+  <h1 class="serif text-[36px] md:text-[48px] text-ink font-normal">Politique de Confidentialité</h1>
+  <p class="mt-2 text-[14px] text-black/50">Dernière mise à jour : 2026</p>
+
+  <div class="mt-10 space-y-8 text-[15px] leading-[1.8] text-black/75">
+    <section>
+      <h2 class="serif text-[22px] text-ink font-semibold">1. Données collectées</h2>
+      <p class="mt-2">
+        Dans le cadre de l'exécution des commandes, {{ shop_settings.shop_name }} collecte les informations suivantes : nom complet, numéro de téléphone, adresse ou repère de livraison, et adresse e-mail facultative.
+      </p>
+    </section>
+
+    <section>
+      <h2 class="serif text-[22px] text-ink font-semibold">2. Utilisation des données</h2>
+      <p class="mt-2">
+        Ces données sont exclusivement utilisées pour la préparation et la livraison de votre commande, la communication de suivi par WhatsApp ou appel, et l'envoi éventuel de votre reçu d'achat.
+      </p>
+      <p class="mt-2">
+        Vos données ne sont ni vendues, ni cédées, ni échangées à des tiers à des fins publicitaires.
+      </p>
+    </section>
+
+    <section>
+      <h2 class="serif text-[22px] text-ink font-semibold">3. Données bancaires</h2>
+      <p class="mt-2">
+        {{ shop_settings.shop_name }} ne stocke ni ne traite aucune donnée bancaire (numéro de carte, code secret Mobile Money). Toutes les transactions en ligne sont opérées sur les serveurs certifiés et chiffrés de notre partenaire de paiement.
+      </p>
+    </section>
+
+    <section>
+      <h2 class="serif text-[22px] text-ink font-semibold">4. Vos droits</h2>
+      <p class="mt-2">
+        Vous disposez d'un droit d'accès, de rectification et de suppression des informations vous concernant, exerçable sur simple demande à {{ shop_settings.contact_email }} ou via WhatsApp.
+      </p>
+    </section>
+  </div>
+</main>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% load static %}
+<section id="atouts" class="mx-auto max-w-[1440px] px-6 pb-32 md:px-8 md:pb-44">
+  <!-- Phrase révélée mot par mot au scroll -->
+  <p id="manifesto" class="serif max-w-[24ch] text-[34px] font-light leading-[1.05] tracking-[-0.03em] md:text-[64px] text-ink">
+    Chaque modèle existe en plusieurs couleurs et bracelets. Vous choisissez, nous préparons le reste.
+  </p>
+
+  <div class="mt-24 grid grid-cols-1 gap-4 md:auto-rows-[300px] md:grid-cols-3">
+    <!-- Carte A : Grande carte 2x2 -->
+    <article class="group flex min-h-[420px] flex-col rounded-3xl bg-ink p-8 text-white md:col-span-2 md:row-span-2 md:p-10 shadow-sm">
+      <div class="grid flex-1 place-items-center overflow-hidden">
+        <img src="{% static 'img/bento-acier.png' %}" alt="Montre à bracelet acier" width="400" height="500" loading="lazy" class="max-h-[300px] w-auto object-contain transition-transform duration-700 group-hover:scale-105 md:max-h-[430px]" />
+      </div>
+      <h3 class="serif mt-6 text-center text-[32px]">Pour chaque occasion</h3>
+      <p class="mx-auto mt-2 max-w-[40ch] text-center text-[15px] leading-[1.7] text-white/70">
+        Travail, sorties, cérémonies : le bon modèle existe.
+      </p>
+    </article>
+
+    <!-- Carte B : Bracelets -->
+    <article class="group flex min-h-[300px] flex-col rounded-3xl bg-ecru p-6 text-ink shadow-sm">
+      <div class="grid flex-1 place-items-center overflow-hidden">
+        <img src="{% static 'img/bento-noir.png' %}" alt="Montre à bracelet noir" width="300" height="300" loading="lazy" class="max-h-[150px] w-auto object-contain transition-transform duration-700 group-hover:scale-105" />
+      </div>
+      <h3 class="serif mt-4 text-center text-[22px]">Bracelets au choix</h3>
+      <p class="mt-1 text-center text-[14px] text-black/60">Acier, cuir ou tissu.</p>
+    </article>
+
+    <!-- Carte C : Chiffre calculé marques -->
+    <article class="flex min-h-[300px] flex-col justify-between rounded-3xl bg-gold p-8 text-ink shadow-sm">
+      <p class="serif text-[96px] font-light leading-none tracking-[-0.04em]">{{ brands_count }}</p>
+      <p class="text-[15px] leading-[1.6]">marques de montres, de Rolex à Casio, à découvrir plus haut.</p>
+    </article>
+
+    <!-- Carte D : Appel à l'action -->
+    <a href="{% url 'shop' %}" class="group flex min-h-[300px] flex-col justify-between rounded-3xl bg-ink p-8 text-white shadow-sm transition hover:bg-black">
+      <span class="grid h-10 w-10 place-items-center rounded-full bg-white/15 text-[18px] transition group-hover:rotate-45 group-hover:bg-white/25" aria-hidden="true">&nearr;</span>
+      <h3 class="serif text-[26px] leading-[1.15]">Choisissez, ajoutez au panier, payez en ligne</h3>
+    </a>
+
+    <!-- Carte E : Couleurs -->
+    <article class="group flex min-h-[300px] flex-col rounded-3xl bg-ecru p-6 text-ink shadow-sm">
+      <div class="grid flex-1 place-items-center overflow-hidden">
+        <img src="{% static 'img/bento-vert.png' %}" alt="Montre à bracelet vert" width="300" height="300" loading="lazy" class="max-h-[150px] w-auto object-contain transition-transform duration-700 group-hover:scale-105" />
+      </div>
+      <h3 class="serif mt-4 text-center text-[22px]">Toutes les couleurs</h3>
+      <p class="mt-1 text-center text-[14px] text-black/60">Un même modèle, plusieurs teintes.</p>
+    </article>
+
+    <!-- Carte F : Chiffre calculé catégories -->
+    <a href="{% url 'shop' %}" class="flex min-h-[300px] flex-col justify-between rounded-3xl bg-black/[0.045] p-8 text-ink shadow-sm transition hover:bg-black/[0.08]">
+      <p class="serif text-[96px] font-light leading-none tracking-[-0.04em]">{{ categories_count }}</p>
+      <p class="text-[15px] leading-[1.6]">catégories : Homme, Femme et Mixte. Voir la boutique.</p>
+    </a>
+  </div>
+</section>

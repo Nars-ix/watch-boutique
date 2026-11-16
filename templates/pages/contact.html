@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Contact — {{ shop_settings.shop_name }}{% endblock %}
+{% block meta_description %}Contactez l'équipe de {{ shop_settings.shop_name }} à Cotonou. Conseils horlogers, commandes WhatsApp et livraison rapide.{% endblock %}
+
+{% block navbar %}
+  {% include "components/navbar.html" with nav_variant="light" active_nav="contact" %}
+{% endblock %}
+
+{% block content %}
+<main class="mx-auto max-w-[1200px] px-6 pb-24 pt-4 md:px-8 md:pb-32">
+  
+  <!-- Fil d'Ariane -->
+  <nav aria-label="Fil d'Ariane" class="pb-6 pt-2 text-[13px] text-black/50">
+    <a href="{% url 'home' %}" class="transition hover:text-ink">Accueil</a>
+    <span aria-hidden="true" class="mx-1.5">/</span>
+    <span class="text-ink font-medium">Contact</span>
+  </nav>
+
+  <div class="max-w-[720px]">
+    <div class="mb-4 inline-flex items-center gap-2 rounded-full border border-black/10 bg-black/[0.04] px-3.5 py-1 text-[12px] font-medium text-black/70">
+      <span class="h-1.5 w-1.5 rounded-full bg-gold"></span>
+      Service Client & Conseillers Horlogers
+    </div>
+    <h1 class="serif text-[40px] font-light leading-[1.05] tracking-[-0.03em] md:text-[60px] text-ink">
+      Contactez notre maison
+    </h1>
+    <p class="mt-4 text-[16px] leading-[1.7] text-black/65">
+      Une question sur un modèle, un conseil personnalisé ou une demande spécifique de livraison à {{ shop_settings.city|default:"Cotonou" }} ? Notre équipe vous répond avec diligence.
+    </p>
+  </div>
+
+  {% if messages %}
+    <div class="mt-8 space-y-3">
+      {% for message in messages %}
+        <div class="rounded-2xl border border-emerald-300 bg-emerald-50 p-4 text-[14px] text-emerald-800 shadow-sm">
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- Grille 2 colonnes : Informations & Formulaire -->
+  <div class="mt-12 grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
+    
+    <!-- Colonne 1 : Coordonnées directes (cartes nettes sans aucun arrondi) -->
+    <div class="space-y-6 lg:col-span-5">
+      
+      <!-- Carte WhatsApp Prioritaire -->
+      <div class="rounded-2xl border border-black/10 bg-[#FAF9F5] p-6 text-ink shadow-sm">
+        <div class="flex items-center gap-3">
+          <span class="grid h-10 w-10 place-items-center rounded-full bg-gold/20 text-ink">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
+            </svg>
+          </span>
+          <div>
+            <h2 class="serif text-[20px] font-medium">WhatsApp direct</h2>
+            <p class="text-[13px] text-black/55">Réponse instantanée</p>
+          </div>
+        </div>
+        <p class="mt-4 text-[14px] text-black/70">
+          Échangez directement avec un conseiller pour valider un modèle, voir des photos complémentaires ou convenir d'un rendez-vous.
+        </p>
+        <a href="https://wa.me/{{ shop_settings.whatsapp_number }}?text=Bonjour%20{{ shop_settings.shop_name|urlencode }},%20je%20souhaite%20obtenir%20des%20informations." target="_blank" rel="noopener" class="mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-ink text-[14px] font-medium text-white transition hover:bg-gold hover:text-black">
+          Ouvrir la discussion WhatsApp
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 7h10v10" />
+            <path d="M7 17 17 7" />
+          </svg>
+        </a>
+      </div>
+
+      <!-- Coordonnées détaillées -->
+      <div class="rounded-2xl border border-black/10 bg-white p-6 space-y-5 text-[14px] text-black/75 shadow-sm">
+        <div class="flex items-start gap-3.5">
+          <span class="mt-0.5 text-black/40">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          </span>
+          <div>
+            <span class="block text-[12px] uppercase tracking-wider text-black/40 font-medium">Téléphone</span>
+            <a href="tel:+{{ shop_settings.whatsapp_number }}" class="font-medium text-ink transition hover:text-gold">{{ shop_settings.formatted_whatsapp }}</a>
+          </div>
+        </div>
+
+        {% if shop_settings.contact_email %}
+        <div class="flex items-start gap-3.5">
+          <span class="mt-0.5 text-black/40">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="0"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          </span>
+          <div>
+            <span class="block text-[12px] uppercase tracking-wider text-black/40 font-medium">E-mail</span>
+            <a href="mailto:{{ shop_settings.contact_email }}" class="font-medium text-ink transition hover:text-gold">{{ shop_settings.contact_email }}</a>
+          </div>
+        </div>
+        {% endif %}
+
+        <div class="flex items-start gap-3.5">
+          <span class="mt-0.5 text-black/40">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          </span>
+          <div>
+            <span class="block text-[12px] uppercase tracking-wider text-black/40 font-medium">Localisation</span>
+            <span class="font-medium text-ink">{{ shop_settings.city }}, République du Bénin</span>
+            <span class="block text-[13px] text-black/55 mt-0.5">Livraison à Cotonou, Calavi, Porto-Novo et environs</span>
+          </div>
+        </div>
+
+        <div class="flex items-start gap-3.5">
+          <span class="mt-0.5 text-black/40">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </span>
+          <div>
+            <span class="block text-[12px] uppercase tracking-wider text-black/40 font-medium">Horaires d'ouverture</span>
+            <span class="font-medium text-ink">{{ shop_settings.opening_hours }}</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Colonne 2 : Formulaire de contact -->
+    <div class="lg:col-span-7">
+      <div class="rounded-2xl border border-black/10 bg-white p-8 md:p-10 shadow-sm">
+        <h2 class="serif text-[28px] font-normal text-ink">Envoyez-nous un message</h2>
+        <p class="mt-1.5 text-[14px] text-black/60">
+          Renseignez vos coordonnées pour être rappelé ou renseigné rapidement.
+        </p>
+
+        <form method="post" class="mt-8 space-y-6">
+          {% csrf_token %}
+          
+          <div>
+            <label for="id_name" class="block text-[13.5px] font-medium text-black/75">Votre nom complet *</label>
+            <input id="id_name" name="name" type="text" required placeholder="Ex. Koffi Mensah" class="mt-2 h-12 w-full rounded-full border border-black/15 bg-white px-5 text-[15px] outline-none transition focus:border-ink" />
+          </div>
+
+          <div>
+            <label for="id_phone" class="block text-[13.5px] font-medium text-black/75">Numéro de téléphone (Bénin 10 chiffres) *</label>
+            <input id="id_phone" name="phone" type="tel" required placeholder="01 40 51 19 67" class="mt-2 h-12 w-full rounded-full border border-black/15 bg-white px-5 text-[15px] outline-none transition focus:border-ink" />
+            <span class="mt-1 block text-[12.5px] text-black/45">Format avec le préfixe 01</span>
+          </div>
+
+          <div>
+            <label for="id_message" class="block text-[13.5px] font-medium text-black/75">Votre message ou référence de montre *</label>
+            <textarea id="id_message" name="message" rows="5" required placeholder="Bonjour, je souhaite des précisions sur le modèle..." class="mt-2 w-full rounded-2xl border border-black/15 bg-white p-5 text-[15px] outline-none transition focus:border-ink"></textarea>
+          </div>
+
+          <button type="submit" class="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-ink px-8 text-[15px] font-medium text-white shadow-md transition hover:bg-gold hover:text-black">
+            Envoyer ma demande
+          </button>
+        </form>
+      </div>
+    </div>
+
+  </div>
+
+</main>
+{% endblock %}

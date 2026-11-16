@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}{{ shop_settings.shop_name }} — Boutique de montres à Cotonou{% endblock %}
+
+{% block navbar %}
+  {% include "components/navbar.html" with nav_variant="dark" active_nav="home" %}
+{% endblock %}
+
+{% block content %}
+  {% include "sections/hero.html" %}
+  {% include "sections/brands_marquee.html" %}
+  {% include "sections/new_arrivals.html" %}
+  {% include "sections/color_mosaic.html" %}
+  {% include "sections/benefits_bento.html" %}
+  {% include "sections/boutique.html" %}
+  {% include "components/whatsapp_band.html" %}
+  {% include "sections/pre_footer.html" %}
+{% endblock %}

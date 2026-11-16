@@ -1,0 +1,292 @@
+{% extends "admin/base.html" %}
+{% load static shop_extras %}
+
+{% block title %}Tableau de bord | {{ shop_settings.shop_name }}{% endblock %}
+
+{% block breadcrumbs %}
+<nav class="admin-breadcrumbs" aria-label="Fil d'Ariane">
+    <span style="color:var(--ink);font-weight:600;">Tableau de bord</span>
+    <span>&middot;</span>
+    <span>{{ shop_settings.shop_name }}</span>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div style="display:flex;flex-direction:column;gap:32px;">
+
+    <!-- En-tête et Actions Rapides -->
+    <div class="head-bar" style="margin-bottom:0;">
+        <div>
+            <h1 class="serif" style="font-size:36px;margin:0;">Tableau de bord</h1>
+            <p style="color:var(--muted);font-size:15px;margin-top:4px;">
+                Vue d'ensemble de l'activité commerciale &middot; {{ shop_settings.city|default:"Cotonou" }}
+            </p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <a href="{% url 'admin:shop_watch_add' %}" class="btn btn-primary">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+                <span>Ajouter une montre</span>
+            </a>
+            <a href="{% url 'admin:shop_catalog_import' %}" class="btn btn-ghost">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                <span>Importer catalogue (ZIP)</span>
+            </a>
+            <a href="{% url 'admin:shop_shopsettings_changelist' %}" class="btn btn-ghost">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
+                <span>Réglages boutique</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- 4 Cartes d'indicateurs clés (KPIs) -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(230px, 1fr));gap:18px;">
+        
+        <!-- KPI 1 : Commandes à traiter -->
+        <a href="{% url 'admin:shop_order_changelist' %}?filtre_rapide=a_traiter" style="background:#fff;border-radius:20px;padding:22px;border:1px solid var(--line);box-shadow:0 1px 3px rgba(0,0,0,0.03);display:flex;flex-direction:column;justify-content:space-between;transition:box-shadow .2s;">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+                <span style="font-size:13px;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted);font-weight:600;">Commandes à traiter</span>
+                <span style="width:36px;height:36px;border-radius:10px;background:{% if orders_to_process > 0 %}#FCE8E6{% else %}#FAF9F5{% endif %};display:grid;place-items:center;color:{% if orders_to_process > 0 %}#C5221F{% else %}var(--ink){% endif %};">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4ZM3 6h18M16 10a4 4 0 0 1-8 0"/></svg>
+                </span>
+            </div>
+            <div style="margin-top:16px;">
+                <div class="serif" style="font-size:42px;line-height:1;color:{% if orders_to_process > 0 %}#C5221F{% else %}var(--ink){% endif %};">
+                    {{ orders_to_process }}
+                </div>
+                <p style="font-size:13px;color:var(--muted);margin-top:6px;">
+                    {% if orders_to_process > 0 %}
+                        ⚠️ Commande(s) nouvelle(s) en attente
+                    {% else %}
+                        Toutes les commandes sont à jour
+                    {% endif %}
+                </p>
+            </div>
+        </a>
+
+        <!-- KPI 2 : Montres au catalogue -->
+        <a href="{% url 'admin:shop_watch_changelist' %}" style="background:#fff;border-radius:20px;padding:22px;border:1px solid var(--line);box-shadow:0 1px 3px rgba(0,0,0,0.03);display:flex;flex-direction:column;justify-content:space-between;transition:box-shadow .2s;">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+                <span style="font-size:13px;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted);font-weight:600;">Catalogue Montres</span>
+                <span style="width:36px;height:36px;border-radius:10px;background:#FAF9F5;display:grid;place-items:center;color:var(--ink);">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="6"/><path d="M12 9v3l2 1M9 18l.5 4h5l.5-4M9 6l.5-4h5l.5 4"/></svg>
+                </span>
+            </div>
+            <div style="margin-top:16px;">
+                <div class="serif" style="font-size:42px;line-height:1;color:var(--ink);">
+                    {{ available_watches }} <span style="font-size:22px;color:var(--muted);">/ {{ total_watches }}</span>
+                </div>
+                <p style="font-size:13px;color:var(--muted);margin-top:6px;">
+                    {{ available_watches }} disponible(s) &middot; {{ unavailable_watches }} indisponible(s)
+                </p>
+            </div>
+        </a>
+
+        <!-- KPI 3 : Chiffre d'affaires encaissé -->
+        <div style="background:#fff;border-radius:20px;padding:22px;border:1px solid var(--line);box-shadow:0 1px 3px rgba(0,0,0,0.03);display:flex;flex-direction:column;justify-content:space-between;">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+                <span style="font-size:13px;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted);font-weight:600;">Revenus Encaissés</span>
+                <span style="width:36px;height:36px;border-radius:10px;background:#E6F4EA;display:grid;place-items:center;color:#137333;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/></svg>
+                </span>
+            </div>
+            <div style="margin-top:16px;">
+                <div class="serif" style="font-size:32px;line-height:1.1;color:#137333;">
+                    {{ total_revenue|fcfa }}
+                </div>
+                <p style="font-size:13px;color:var(--muted);margin-top:6px;">
+                    {{ paid_orders_count }} commande(s) réglée(s) en ligne ou validée(s)
+                </p>
+            </div>
+        </div>
+
+        <!-- KPI 4 : Réglages & Contact Boutique -->
+        <a href="{% url 'admin:shop_shopsettings_changelist' %}" style="background:#fff;border-radius:20px;padding:22px;border:1px solid var(--line);box-shadow:0 1px 3px rgba(0,0,0,0.03);display:flex;flex-direction:column;justify-content:space-between;transition:box-shadow .2s;">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+                <span style="font-size:13px;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted);font-weight:600;">WhatsApp Boutique</span>
+                <span style="width:36px;height:36px;border-radius:10px;background:rgba(201,169,106,0.2);display:grid;place-items:center;color:#8A6D3B;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+                </span>
+            </div>
+            <div style="margin-top:16px;">
+                <div style="font-size:18px;font-weight:600;color:var(--ink);">
+                    {{ shop_settings.formatted_whatsapp }}
+                </div>
+                <p style="font-size:13px;color:var(--muted);margin-top:6px;">
+                    Livraison : {% if shop_settings.delivery_fee == 0 %}Offerte{% else %}{{ shop_settings.delivery_fee|fcfa }}{% endif %}
+                </p>
+            </div>
+        </a>
+
+    </div>
+
+    <!-- Section 1 : Commandes récentes -->
+    <div style="background:#fff;border-radius:24px;border:1px solid var(--line);padding:26px;box-shadow:0 1px 4px rgba(0,0,0,0.02);">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+            <div>
+                <h2 class="serif" style="font-size:24px;margin:0;">Commandes récentes</h2>
+                <p style="color:var(--muted);font-size:13.5px;margin-top:2px;">Les 8 dernières commandes enregistrées</p>
+            </div>
+            <a href="{% url 'admin:shop_order_changelist' %}" class="btn btn-ghost" style="height:36px;font-size:13px;">
+                <span>Voir toutes les commandes &rarr;</span>
+            </a>
+        </div>
+
+        {% if recent_orders %}
+        <div style="overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;font-size:13.5px;">
+                <thead>
+                    <tr style="background:#FAF9F5;">
+                        <th>Réf</th>
+                        <th>Date</th>
+                        <th>Client</th>
+                        <th>Total</th>
+                        <th>Méthode</th>
+                        <th>Paiement</th>
+                        <th>Statut</th>
+                        <th style="text-align:right;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in recent_orders %}
+                    <tr>
+                        <td style="font-weight:600;">
+                            <a href="{% url 'admin:shop_order_change' order.id %}" style="color:var(--ink);text-decoration:underline;">
+                                {{ order.ref }}
+                            </a>
+                        </td>
+                        <td style="color:var(--muted);font-size:13px;">{{ order.created_at|date:"d/m/Y H:i" }}</td>
+                        <td>
+                            <b>{{ order.customer_name }}</b><br>
+                            <span style="color:var(--muted);font-size:12.5px;">{{ order.customer_phone }}</span>
+                        </td>
+                        <td style="font-weight:600;">{{ order.total|fcfa }}</td>
+                        <td>
+                            {% if order.payment_method == 'en_ligne' %}
+                                <span class="badge badge-info">En ligne</span>
+                            {% else %}
+                                <span class="badge badge-ok">WhatsApp</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if order.payment_status == 'paye' %}
+                                <span class="badge badge-ok">Payé</span>
+                            {% elif order.payment_status == 'en_attente' %}
+                                <span class="badge badge-warn">En attente</span>
+                            {% elif order.payment_status == 'echoue' %}
+                                <span class="badge badge-off">Échoué</span>
+                            {% elif order.payment_status == 'rembourse' %}
+                                <span class="badge badge-warn">Remboursé</span>
+                            {% else %}
+                                <span class="badge badge-gold">À régler</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if order.order_status == 'livree' %}
+                                <span class="badge badge-ok">Livrée</span>
+                            {% elif order.order_status == 'confirmee' %}
+                                <span class="badge badge-gold">Confirmée</span>
+                            {% elif order.order_status == 'annulee' %}
+                                <span class="badge badge-off">Annulée</span>
+                            {% else %}
+                                <span class="badge badge-info">Nouvelle</span>
+                            {% endif %}
+                        </td>
+                        <td style="text-align:right;white-space:nowrap;">
+                            <a href="https://wa.me/229{{ order.customer_phone|cut:' '|cut:'+'|slice:'-10:' }}?text={{ 'Bonjour '|urlencode }}{{ order.customer_name|urlencode }}{{ ', concernant votre commande '|urlencode }}{{ order.ref|urlencode }} :" target="_blank" rel="noopener" class="btn btn-ghost" style="height:32px;padding:0 12px;font-size:12px;color:#137333;">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+                                <span>WhatsApp</span>
+                            </a>
+                            <a href="{% url 'admin:shop_order_change' order.id %}" class="btn btn-ghost" style="height:32px;padding:0 12px;font-size:12px;margin-left:4px;">
+                                Détails
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div style="text-align:center;padding:40px 20px;color:var(--muted);">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:8px;opacity:0.4;"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4ZM3 6h18M16 10a4 4 0 0 1-8 0"/></svg>
+            <p style="font-size:15px;margin-bottom:4px;">Aucune commande pour le moment.</p>
+            <p style="font-size:13px;">Les nouvelles commandes de vos clients apparaîtront ici automatiquement.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Section 2 : Montres récentes au catalogue -->
+    <div style="background:#fff;border-radius:24px;border:1px solid var(--line);padding:26px;box-shadow:0 1px 4px rgba(0,0,0,0.02);">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+            <div>
+                <h2 class="serif" style="font-size:24px;margin:0;">Aperçu du catalogue</h2>
+                <p style="color:var(--muted);font-size:13.5px;margin-top:2px;">Derniers modèles configurés</p>
+            </div>
+            <a href="{% url 'admin:shop_watch_changelist' %}" class="btn btn-ghost" style="height:36px;font-size:13px;">
+                <span>Gérer tout le catalogue &rarr;</span>
+            </a>
+        </div>
+
+        {% if recent_watches %}
+        <div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(280px, 1fr));gap:16px;">
+            {% for w in recent_watches %}
+            <div style="border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;gap:14px;background:#FAF9F5;align-items:center;">
+                <div style="width:72px;height:72px;border-radius:12px;background:#fff;overflow:hidden;flex-shrink:0;display:grid;place-items:center;border:1px solid var(--line);">
+                    {% if w.image %}
+                        <img src="{{ w.image.url }}" alt="{{ w.name }}" style="width:100%;height:100%;object-fit:contain;padding:4px;{% if not w.is_available %}opacity:0.4;filter:grayscale(1);{% endif %}" />
+                    {% else %}
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.3;"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+                    {% endif %}
+                </div>
+                <div style="flex:1;min-width:0;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                        <h3 class="serif" style="font-size:18px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                            {{ w.name }}
+                        </h3>
+                        {% if w.is_available %}
+                            <span class="badge badge-ok" style="font-size:10px;padding:2px 6px;">Dispo</span>
+                        {% else %}
+                            <span class="badge badge-off" style="font-size:10px;padding:2px 6px;">Indispo</span>
+                        {% endif %}
+                    </div>
+                    <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">
+                        {{ w.gender }} &middot; <b style="color:var(--ink);">{{ w.price|fcfa }}</b>
+                    </div>
+                    <div style="margin-top:8px;">
+                        <a href="{% url 'admin:shop_watch_change' w.id %}" style="font-size:12px;font-weight:600;color:var(--gold);text-decoration:none;">
+                            Modifier la fiche &rarr;
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div style="text-align:center;padding:40px 20px;color:var(--muted);">
+            <p style="font-size:15px;margin-bottom:8px;">Aucune montre dans la base de données.</p>
+            <a href="{% url 'admin:shop_watch_add' %}" class="btn btn-primary" style="height:36px;font-size:13px;">
+                Ajouter une première montre
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Section 3 : Accès direct & Administration -->
+    <div style="background:#fff;border-radius:24px;border:1px solid var(--line);padding:24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;">
+        <div>
+            <h3 class="serif" style="font-size:20px;margin:0;">Sécurité & Comptes</h3>
+            <p style="color:var(--muted);font-size:13px;margin-top:2px;">
+                Gérez votre profil ou modifiez votre mot de passe d'administrateur
+            </p>
+        </div>
+        <div style="display:flex;gap:10px;">
+            <a href="{% url 'admin:auth_user_changelist' %}" class="btn btn-ghost" style="height:38px;font-size:13px;">
+                <span>Gérer les comptes utilisateurs</span>
+            </a>
+            <a href="{% url 'admin:password_change' %}" class="btn btn-ghost" style="height:38px;font-size:13px;">
+                <span>Changer mon mot de passe</span>
+            </a>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

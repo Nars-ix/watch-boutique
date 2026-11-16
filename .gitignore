@@ -1,0 +1,35 @@
+# Environnement virtuel Python
+.venv/
+venv/
+env/
+ENV/
+
+# Byte-code Python et caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Variables d'environnement et secrets
+.env
+*.env.local
+
+# Base de données locale (optionnel, la fixture se trouve dans shop/fixtures/catalog.json)
+# Décommentez la ligne ci-dessous si vous ne souhaitez pas synchroniser la base sqlite
+# db.sqlite3
+
+# Fichiers binaires exécutables
+tailwindcss.exe
+
+# IDE et éditeurs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Fichiers système
+Thumbs.db
+ehthumbs.db
+[Dd]esktop.ini
+$RECYCLE.BIN/
+.DS_Store

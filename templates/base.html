@@ -1,0 +1,65 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr" id="top" class="scroll-smooth">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}{{ shop_settings.shop_name }} — Boutique de montres à Cotonou{% endblock %}</title>
+  <meta name="description"
+    content="{% block meta_description %}{{ shop_settings.shop_name }} : sélection de montres de qualité pour homme, femme et mixtes à Cotonou. Paiement sécurisé en ligne et commande WhatsApp.{% endblock %}" />
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="{% block og_title %}{{ shop_settings.shop_name }}{% endblock %}" />
+  <meta property="og:description"
+     content="{% block og_description %}Montres de qualité à Cotonou et environs. Paiement en ligne ou par WhatsApp.{% endblock %}" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_FR" />
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="{% static 'favicon.svg' %}" />
+
+  <!-- Styles compilés avec polices locales intégrées -->
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}" />
+  {% block extra_head %}{% endblock %}
+</head>
+
+<body class="min-h-screen overflow-x-hidden bg-paper text-ink antialiased selection:bg-[#1E1E1E] selection:text-white">
+
+  <!-- Configuration de la boutique pour le JavaScript (aucun nom en dur) -->
+  <script id="shop-config" type="application/json">
+    {
+      "whatsapp": "{{ shop_settings.whatsapp_number }}",
+      "shopName": "{{ shop_settings.shop_name|escapejs }}",
+      "deliveryFee": {{ shop_settings.delivery_fee }}
+    }
+  </script>
+
+  {% block navbar %}
+  {% include "components/navbar.html" with nav_variant="light" %}
+  {% endblock %}
+
+  <main id="main-content">
+    {% block content %}{% endblock %}
+  </main>
+
+  {% block footer %}
+  {% include "components/footer.html" %}
+  {% endblock %}
+
+  <!-- Panier tiroir & Notifications -->
+  {% include "components/cart_drawer.html" %}
+
+  <!-- Scripts fournisseurs en local -->
+  <script src="{% static 'vendor/lenis.min.js' %}"></script>
+  <script src="{% static 'vendor/gsap.min.js' %}"></script>
+  <script src="{% static 'vendor/ScrollTrigger.min.js' %}"></script>
+
+  <!-- Scripts applicatifs de la boutique -->
+  <script src="{% static 'js/cart.js' %}"></script>
+  <script src="{% static 'js/motion.js' %}"></script>
+  <script src="{% static 'js/catalog.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+
+</html>

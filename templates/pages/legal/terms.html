@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Conditions Générales de Vente — {{ shop_settings.shop_name }}{% endblock %}
+
+{% block navbar %}
+  {% include "components/navbar.html" with nav_variant="light" %}
+{% endblock %}
+
+{% block content %}
+<main class="mx-auto max-w-[800px] px-6 py-16 md:py-24">
+  <div class="mb-8 rounded-lg bg-amber-50 p-4 border border-amber-200 text-[13px] text-amber-800">
+    <b>Note légale :</b> Ce document constitue un modèle provisoire, à faire valider par le client / responsable légal de {{ shop_settings.shop_name }}.
+  </div>
+
+  <h1 class="serif text-[36px] md:text-[48px] text-ink font-normal">Conditions Générales de Vente</h1>
+  <p class="mt-2 text-[14px] text-black/50">Dernière mise à jour : 2026</p>
+
+  <div class="mt-10 space-y-8 text-[15px] leading-[1.8] text-black/75">
+    <section>
+      <h2 class="serif text-[22px] text-ink font-semibold">1. Objet</h2>
+      <p class="mt-2">
+        Les présentes conditions régissent les ventes d'articles d'horlogerie et accessoires proposées par {{ shop_settings.shop_name }}, basée à {{ shop_settings.city }}, Bénin.
+      </p>
+    </section>
+
+    <section>
+      <h2 class="serif text-[22px] text-ink font-semibold">2. Prix et paiement</h2>
+      <p class="mt-2">
+        Les prix de nos articles sont indiqués en Francs CFA (FCFA) toutes taxes comprises. {{ shop_settings.shop_name }} se réserve le droit de modifier ses prix à tout moment, mais les articles seront facturés sur la base des tarifs en vigueur au moment de l'enregistrement de la commande.
+      </p>
+      <p class="mt-2">
+        Le paiement s'effectue en ligne de manière sécurisée par Mobile Money (MTN, Moov, Celtiis) ou carte bancaire via notre partenaire agréé, ou à la livraison sur accord préalable par échange WhatsApp.
+      </p>
+    </section>
+
+    <section>
+      <h2 class="serif text-[22px] text-ink font-semibold">3. Livraison</h2>
+      <p class="mt-2">
+        Les livraisons sont opérées à {{ shop_settings.city }} et ses environs dans les meilleurs délais. Les frais de livraison sont indiqués lors de la finalisation de la commande (actuellement {% if shop_settings.delivery_fee == 0 %}offerte{% else %}{{ shop_settings.delivery_fee }} FCFA{% endif %}).
+      </p>
+    </section>
+
+    <section>
+      <h2 class="serif text-[22px] text-ink font-semibold">4. Disponibilité</h2>
+      <p class="mt-2">
+        Nos offres sont valables tant qu'elles sont visibles sur le site et dans la limite de la disponibilité affichée. En cas d'indisponibilité fortuite d'un modèle après passation de commande, le client en sera informé sans délai par WhatsApp ou téléphone.
+      </p>
+    </section>
+  </div>
+</main>
+{% endblock %}

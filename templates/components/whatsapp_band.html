@@ -1,0 +1,21 @@
+<section id="question" class="bg-gold text-ink">
+  <div class="mx-auto grid max-w-[1440px] gap-12 px-6 py-20 md:grid-cols-[1.4fr_1fr] md:items-end md:gap-16 md:px-8 md:py-28 md:mb-8">
+    <h2 class="serif text-[44px] font-light leading-[1.02] tracking-[-0.03em] md:text-[80px]">
+      Une question avant de commander ?
+    </h2>
+    <div>
+      <p class="text-[16px] text-ink/90">Écrivez-nous sur WhatsApp pour connaître :</p>
+      <ul class="mt-4 text-[18px] leading-[1.4]">
+        <li class="border-t border-black/20 py-4">les modèles disponibles</li>
+        <li class="border-t border-black/20 py-4">les délais de livraison</li>
+        <li class="border-y border-black/20 py-4">le budget et les couleurs</li>
+      </ul>
+      <a href="https://wa.me/{{ shop_settings.whatsapp_number }}?text={{ 'Bonjour, j\'ai une question avant de commander sur votre boutique.'|urlencode }}" target="_blank" rel="noopener" class="mt-8 inline-flex h-14 items-center gap-3 rounded-full bg-ink px-8 text-[16px] text-white shadow-lg transition hover:bg-white hover:text-ink">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
+        </svg>
+        Discuter sur WhatsApp
+      </a>
+    </div>
+  </div>
+</section>

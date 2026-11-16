@@ -1,0 +1,1563 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Chrono Bénin — Boutique de montres à Cotonou</title>
+
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- 2 polices seulement : Newsreader (titres) + Hanken Grotesk (textes) -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600&family=Newsreader:opsz,wght@6..72,300;6..72,400;6..72,500&display=swap"
+    rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Hanken Grotesk"', 'system-ui', 'sans-serif'],
+            serif: ['"Newsreader"', 'Georgia', 'serif'],
+          },
+          colors: {
+            ink: '#1A1A1A',
+            gold: '#C9A96A',
+          }
+        }
+      }
+    }
+  </script>
+
+  <script>
+    // Quand une photo est absente, on affiche un CADRE POINTILLÉ GRIS avec le nom du fichier attendu.
+    // Dès que la vraie photo existe dans ./images/, elle s'affiche et le cadre disparaît tout seul.
+    function slotFallback(img, fileLabel) {
+      img.onerror = null;
+      const m = (img.dataset.ph || '300x420').split('x'), w = +m[0], h = +m[1];
+      const fs = Math.max(11, Math.round(Math.min(w, h) / 18));
+      const title = img.dataset.slot || 'PHOTO ICI';
+      const file = fileLabel || (img.getAttribute('src') || '').split('/').pop();
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' +
+        '<rect x="2" y="2" width="' + (w - 4) + '" height="' + (h - 4) + '" rx="14" fill="#808080" fill-opacity=".12" stroke="#808080" stroke-opacity=".8" stroke-width="2" stroke-dasharray="8 6"/>' +
+        '<text x="50%" y="' + (h / 2 - fs * 0.3) + '" text-anchor="middle" font-family="Arial,sans-serif" font-size="' + fs + '" font-weight="700" fill="#8a8a8a">' + title + '</text>' +
+        '<text x="50%" y="' + (h / 2 + fs * 1.1) + '" text-anchor="middle" font-family="Arial,sans-serif" font-size="' + Math.max(10, fs - 3) + '" fill="#8a8a8a">' + file + '</text></svg>';
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+  </script>
+
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Hanken Grotesk', system-ui, sans-serif;
+    }
+
+    .serif {
+      font-family: 'Newsreader', Georgia, serif;
+    }
+
+    .hero-title {
+      font-size: clamp(38px, 6.2vw, 78px);
+      line-height: 0.92;
+      letter-spacing: -0.04em;
+    }
+
+    .section-title {
+      font-size: clamp(32px, 4vw, 48px);
+      line-height: 0.95;
+      letter-spacing: -0.03em;
+    }
+
+    :focus-visible {
+      outline: 2px solid #C9A96A;
+      outline-offset: 3px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+    }
+
+    /* Lenis (défilement fluide) */
+    html.lenis,
+    html.lenis body {
+      height: auto;
+    }
+
+    .lenis.lenis-smooth {
+      scroll-behavior: auto !important;
+    }
+
+    /* Marques : rangées qui défilent en continu (prompt 21st.dev « testimonials with marquee », keyframes canopy-x / canopy-y) */
+    @keyframes canopy-x {
+      from {
+        transform: translateX(0);
+      }
+
+      to {
+        transform: translateX(calc(-100% - var(--gap)));
+      }
+    }
+
+    @keyframes canopy-y {
+      from {
+        transform: translateY(0);
+      }
+
+      to {
+        transform: translateY(calc(-100% - var(--gap)));
+      }
+    }
+
+    .mtrack {
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+      mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+    }
+
+    .marquee {
+      --gap: 2.5rem;
+      display: flex;
+      gap: var(--gap);
+      overflow: hidden;
+    }
+
+    @media (min-width: 768px) {
+      .marquee {
+        --gap: 5rem;
+      }
+    }
+
+    .marquee-group {
+      display: flex;
+      flex-shrink: 0;
+      min-width: 100%;
+      justify-content: space-around;
+      gap: var(--gap);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .marquee-group {
+        animation: canopy-x var(--dur, 70s) linear infinite;
+      }
+
+      .marquee.rev .marquee-group {
+        animation-direction: reverse;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .marquee {
+        overflow-x: auto;
+      }
+
+      .marquee-dup {
+        display: none;
+      }
+    }
+
+    /* Liens vers la boutique : pastille + rond avec flèche qui glisse (prompt 21st.dev « Start a Project ») */
+    .cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .cta-label,
+    .cta-ico {
+      background: #C9A96A;
+      color: #1A1A1A;
+      border-radius: 9999px;
+      transition: background-color .5s ease-in-out, color .5s ease-in-out;
+    }
+
+    .cta-label {
+      padding: 12px 24px;
+      font-size: 15px;
+      white-space: nowrap;
+    }
+
+    .cta-ico {
+      position: relative;
+      width: 48px;
+      height: 48px;
+      overflow: hidden;
+    }
+
+    .cta-ico svg {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      width: 20px;
+      height: 20px;
+      transition: transform .5s ease-in-out;
+    }
+
+    .cta-ico svg+svg {
+      transform: translateX(-44px);
+    }
+
+    .cta:hover .cta-label,
+    .cta:hover .cta-ico,
+    .cta:focus-visible .cta-label,
+    .cta:focus-visible .cta-ico {
+      background: #1A1A1A;
+      color: #C9A96A;
+    }
+
+    .cta:hover .cta-ico svg:first-child,
+    .cta:focus-visible .cta-ico svg:first-child {
+      transform: translateX(44px);
+    }
+
+    .cta:hover .cta-ico svg+svg,
+    .cta:focus-visible .cta-ico svg+svg {
+      transform: translateX(0);
+    }
+
+    /* Bouton d'ajout au panier (sur la photo, en bas à droite) : icône seule, « Ajouter » apparaît au survol */
+    .add-btn {
+      display: flex;
+      align-items: center;
+      height: 44px;
+      background: #1A1A1A;
+      color: #fff;
+      transition: background-color .3s, color .3s, transform .2s;
+    }
+
+    .add-btn:hover,
+    .add-btn:focus-visible {
+      background: #C9A96A;
+      color: #1A1A1A;
+    }
+
+    .add-btn:active {
+      transform: scale(.95);
+    }
+
+    .add-label {
+      max-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      font-size: 14px;
+      transition: max-width .35s ease, padding .35s ease;
+    }
+
+    .add-ico {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+    }
+
+    @media (hover: hover) {
+
+      .add-btn:hover .add-label,
+      .add-btn:focus-visible .add-label {
+        max-width: 90px;
+        padding-left: 16px;
+      }
+    }
+
+    /* Couleurs : mosaïque verticale infinie (la période = 5 tuiles, donc marge basse et non « gap ») */
+    @keyframes colDown {
+      to {
+        transform: translate3d(0, -50%, 0);
+      }
+    }
+
+    @keyframes colUp {
+      from {
+        transform: translate3d(0, -50%, 0);
+      }
+
+      to {
+        transform: translate3d(0, 0, 0);
+      }
+    }
+
+    .mcol {
+      animation: colDown 40s linear infinite;
+      will-change: transform;
+    }
+
+    .mcol.up {
+      animation-name: colUp;
+    }
+
+    .cell {
+      position: relative;
+      aspect-ratio: 3 / 4;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+
+    .cell.solid {
+      display: flex;
+      align-items: flex-end;
+      padding: 18px;
+      font-size: 18px;
+    }
+
+    .cell.solid::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: .14;
+      mix-blend-mode: multiply;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.6'/></svg>");
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .mcol {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+
+<!--
+  ╔══════════════════════════════════════════════════════════════════════╗
+  ║  LISTE DES PHOTOS À METTRE  (dossier ./images/ à côté de ce fichier)  ║
+  ╠══════════════════════════════════════════════════════════════════════╣
+  ║  Chaque emplacement est repéré dans le code par un commentaire        ║
+  ║  « 📷 PHOTO » : il suffit de remplacer le nom du fichier dans src="". ║
+  ║                                                                      ║
+  ║  logo-chrono-benin.svg / .png ... logo (navbar + footer)             ║
+  ║  mystic-gradient.png ............ fond du hero (1920×1080, sombre)    ║
+  ║  hero-watch.png ................. montre du hero, PNG SANS fond       ║
+  ║  nouveaute-aventure.png ......... carte « Nouveautés » 1 (PNG sans fond) ║
+  ║  nouveaute-classique.png ........ carte « Nouveautés » 2              ║
+  ║  nouveaute-chronographe.png ..... carte « Nouveautés » 3              ║
+  ║  parfaite-lessentielle.png ...... carte sombre 1 (PNG sans fond)      ║
+  ║  parfaite-nocturne.png .......... carte sombre 2                      ║
+  ║  parfaite-heritage.png .......... carte sombre 3                      ║
+  ║  parfaite-oceane.png ............ carte sombre 4                      ║
+  ║  atouts : photos/montre-bracelet-acier.png, vacheron_constantin_noir_sans_fond.png, watch_ruban_green_final.png ║
+  ║  modern-watch-desktop.jpg ....... section « Des montres modernes » PC ║
+  ║  modern-watch-mobile.jpg ........ même section : fond sur téléphone   ║
+  ║                                                                      ║
+  ║  Conseil : montres en PNG transparent, vue de face, même cadrage.     ║
+  ║  Une photo manquante affiche un CADRE POINTILLÉ GRIS avec le nom du   ║
+  ║  fichier attendu. Il disparaît tout seul dès que la photo existe.     ║
+  ╚══════════════════════════════════════════════════════════════════════╝
+-->
+
+<body
+  class="min-h-screen overflow-x-hidden bg-[#FCFCFB] text-[#1A1A1A] antialiased selection:bg-[#1E1E1E] selection:text-white">
+
+  <!-- ==================== NAVBAR (sans fond, posée sur le hero) ==================== -->
+  <!-- Elle est volontairement transparente : aucun fond, aucune bordure. Le bouton panier flottant (en bas à droite)
+       prend le relais quand on descend dans la page. -->
+  <header class="absolute inset-x-0 top-0 z-50">
+    <div class="relative mx-auto flex h-[84px] max-w-[1440px] items-center justify-between px-6 md:px-8">
+
+      <a href="#accueil" class="flex items-center gap-2.5" aria-label="Chrono Bénin — accueil">
+        <!-- 📷 LOGO À METTRE ICI : ./images/logo-chrono-benin.svg (sinon le .png est essayé automatiquement).
+             Tant qu'il n'y a pas de logo, un cadre pointillé « LOGO ICI » s'affiche à cette place.
+             La classe « brightness-0 invert » rend le logo blanc sur le fond sombre.
+             Si ton logo est déjà clair ou en couleur, SUPPRIME ces deux classes. -->
+        <img src="photos\logo_horloge.svg" alt="Chrono Bénin" class="h-10 w-auto brightness-0 invert"
+          data-slot="LOGO ICI" data-ph="220x56"
+          onerror="if(!this.dataset.tried){this.dataset.tried=1;this.src='./images/logo-chrono-benin.png'}else{slotFallback(this,'logo-chrono-benin.svg ou .png')}" />
+      </a>
+
+      <nav class="absolute left-1/2 hidden -translate-x-1/2 items-center gap-9 md:flex"
+        aria-label="Navigation principale">
+        <a href="#accueil" class="text-[14px] font-medium text-white" aria-current="page">Accueil</a>
+        <a href="#boutique" class="text-[14px] font-medium text-white/75 transition hover:text-white">Boutique</a>
+        <a href="#atouts" class="text-[14px] font-medium text-white/75 transition hover:text-white">Nos atouts</a>
+        <a href="#contact" class="text-[14px] font-medium text-white/75 transition hover:text-white">Contact</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button id="searchBtn" aria-label="Rechercher"
+          class="grid h-10 w-10 place-items-center rounded-full text-white transition hover:bg-white/10">
+          <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+        </button>
+
+        <!-- Panier : icône de chariot de supermarché -->
+        <button
+          class="open-cart relative grid h-10 w-10 place-items-center rounded-full text-white transition hover:bg-white/10"
+          aria-label="Ouvrir le panier">
+          <svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="8" cy="21" r="1" />
+            <circle cx="19" cy="21" r="1" />
+            <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
+          </svg>
+          <span
+            class="cart-count absolute -right-0.5 -top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-gold px-1 text-[11px] font-semibold text-black">0</span>
+        </button>
+
+        <a data-wa href="#" target="_blank" rel="noopener"
+          class="hidden h-10 items-center rounded-full bg-white/10 px-5 text-[13.5px] font-medium text-white transition hover:bg-white/20 md:inline-flex">Commander
+          sur WhatsApp</a>
+
+        <button id="menuBtn" aria-label="Menu" aria-expanded="false"
+          class="grid h-10 w-10 place-items-center rounded-full text-white transition hover:bg-white/10 md:hidden">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" x2="20" y1="12" y2="12" />
+            <line x1="4" x2="20" y1="6" y2="6" />
+            <line x1="4" x2="20" y1="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Barre de recherche (s'ouvre avec la loupe) -->
+    <div id="searchBar" class="mx-auto hidden max-w-[1440px] px-6 md:px-8">
+      <input id="searchInput" type="search" placeholder="Rechercher une montre…" aria-label="Rechercher une montre"
+        class="h-11 w-full max-w-md rounded-full border border-white/20 bg-black/40 px-5 text-sm text-white outline-none backdrop-blur placeholder:text-white/50 focus:border-gold" />
+    </div>
+
+    <!-- Menu mobile (ce panneau a un fond, la barre du haut non) -->
+    <div id="mobileMenu" class="mx-4 mt-2 hidden rounded-2xl bg-black/85 px-6 py-6 backdrop-blur md:hidden">
+      <div class="flex flex-col gap-4 text-white">
+        <a href="#accueil" class="nav-mobile">Accueil</a>
+        <a href="#boutique" class="nav-mobile text-white/70">Boutique</a>
+        <a href="#atouts" class="nav-mobile text-white/70">Nos atouts</a>
+        <a href="#contact" class="nav-mobile text-white/70">Contact</a>
+        <a data-wa href="#" target="_blank" rel="noopener"
+          class="mt-2 inline-flex h-11 items-center justify-center rounded-full bg-white px-6 text-sm font-medium text-black">Commander
+          sur WhatsApp</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== HERO ==================== -->
+  <section id="accueil" class="relative overflow-hidden bg-[#0B0D0E] text-white">
+    <!-- 📷 PHOTO FOND DU HERO : ./images/mystic-gradient.png (1920×1080, image sombre).
+         Si le fichier est absent, le fond noir de la section reste visible. -->
+    <img src="photos\23041-General.jpg" alt="" aria-hidden="true" data-slot="FOND DU HERO" data-ph="1920x1080"
+      onerror="slotFallback(this)" class="pointer-events-none absolute inset-0 h-full w-full object-cover" />
+    <!-- Léger voile à gauche pour garder le texte lisible (supprime cette ligne si ton fond est déjà sombre) -->
+    <div
+      class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0B0D0E]/70 via-[#0B0D0E]/25 to-transparent">
+    </div>
+
+    <div
+      class="relative mx-auto grid max-w-[1440px] grid-cols-1 items-center gap-8 px-6 pb-12 pt-[120px] md:min-h-[760px] md:grid-cols-12 md:px-8 md:pb-16 md:pt-[110px]">
+
+      <!-- Texte à gauche -->
+      <div class="md:col-span-7">
+        <div
+          class="mb-7 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-3 py-1.5">
+          <span class="h-1.5 w-1.5 rounded-full bg-gold"></span>
+          <span class="text-[11px] uppercase tracking-[0.12em] text-white/70">Boutique de montres à Cotonou</span>
+        </div>
+        <h1 class="hero-title serif font-light">
+          L'élégance du temps,<br />
+          à votre poignet.
+        </h1>
+        <p class="mt-6 max-w-[46ch] text-[15px] leading-[1.7] text-white/65">
+          Montres pour homme, femme et mixtes, du classique au sport. Choisissez votre modèle et votre couleur, puis
+          commandez sur WhatsApp.
+        </p>
+        <div class="mt-8 flex flex-wrap items-center gap-3">
+          <a href="#boutique"
+            class="inline-flex h-[46px] items-center gap-2 rounded-full bg-white px-6 text-[14px] font-medium text-black transition hover:bg-gold">
+            Découvrir la collection
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M7 7h10v10" />
+              <path d="M7 17 17 7" />
+            </svg>
+          </a>
+          <a href="#atouts"
+            class="inline-flex h-[46px] items-center rounded-full border border-white/15 bg-white/[0.06] px-6 text-[14px] font-medium text-white transition hover:bg-white/10">En
+            savoir plus</a>
+        </div>
+        <div class="mt-12 flex flex-wrap items-center gap-6 md:mt-16">
+          <!-- ⭐ NOTES CLIENTS : la note (4.9/5) et le nombre de clients sont des exemples,
+               remplace-les par les vrais chiffres. -->
+          <div class="flex items-center">
+            <div class="flex -space-x-2">
+              <div
+                class="grid h-8 w-8 place-items-center rounded-full border-2 border-[#0B0D0E] bg-[#E8DCC8] text-[11px] font-semibold text-black">
+                AK</div>
+              <div
+                class="grid h-8 w-8 place-items-center rounded-full border-2 border-[#0B0D0E] bg-[#C7D2D4] text-[11px] font-semibold text-black">
+                MT</div>
+              <div
+                class="grid h-8 w-8 place-items-center rounded-full border-2 border-[#0B0D0E] bg-[#D4C7C7] text-[11px] font-semibold text-black">
+                JL</div>
+              <div
+                class="grid h-8 w-8 place-items-center rounded-full border-2 border-[#0B0D0E] bg-white/10 text-white">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 12h14" />
+                  <path d="M12 5v14" />
+                </svg>
+              </div>
+            </div>
+            <div class="ml-3">
+              <div class="flex items-center gap-1 text-[12px] text-gold" aria-label="Note de 4,9 sur 5">
+                ★★★★★ <span class="ml-1 text-[13px] font-medium text-white">4,9/5</span>
+              </div>
+              <div class="text-[12px] text-white/50">de 2 743 clients</div>
+            </div>
+          </div>
+          <div class="hidden h-8 w-px bg-white/10 md:block"></div>
+          <div class="flex items-center gap-3 text-[13px] text-white/65">
+            <span class="grid h-9 w-9 place-items-center rounded-full bg-white/10">
+              <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" />
+                <path d="M15 18H9" />
+                <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14" />
+                <circle cx="17" cy="18" r="2" />
+                <circle cx="7" cy="18" r="2" />
+              </svg>
+            </span>
+            Livraison à Cotonou et environs
+          </div>
+        </div>
+      </div>
+
+      <!-- Montre à droite : PNG sans fond.
+           Ce conteneur n'a volontairement AUCUN fond, bordure, ombre, arrondi ni halo : la montre « flotte » sur le fond. -->
+      <div class="md:col-span-5">
+        <!-- 📷 PHOTO DE LA MONTRE (à droite du texte) : ./images/hero-watch.png (PNG transparent, vue de face, toute taille/ratio).
+             Cadre pointillé gris = emplacement vide ; il disparaît dès que la photo existe : aucune trace n'est laissée. -->
+        <img src="photos\rolex_sky_dweller_sans_fond.png" alt="Montre Chrono Bénin"
+          data-slot="MONTRE HERO · PNG sans fond" data-ph="520x640" onerror="slotFallback(this)"
+          class="mx-auto block max-h-[420px] w-auto max-w-full object-contain md:max-h-[600px]" />
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MARQUES ====================
+       5 rangées de marques qui défilent en continu (composant « marquee » du prompt 21st.dev), sens alterné, sans pause au survol.
+       Bande pleine largeur, fond clair, sans marge ni arrondi. Vitesse : --dur de chaque rangée (secondes, plus grand = plus lent).
+       Animations réduites : les rangées restent fixes et se balaient du doigt.
+       Liste = PDF « Guide des marques », sans les montres connectées. Pour ajouter une marque : copier un <span> dans la rangée voulue (le groupe et ses 3 copies). -->
+  <section id="marques" aria-labelledby="marquesTitle"
+    class="overflow-hidden bg-[#EFEBE2] py-24 text-[#1A1A1A] md:py-22">
+    <div class="mx-auto max-w-[1440px] text-center px-6 md:px-8">
+      <h2 id="marquesTitle" class="serif text-[28px] font-normal md:text-[32px]"><span
+          class="tw inline-block mr-2">Nos</span><span class="tw inline-block">marques</span></h2>
+      <p class="tp mx-auto mt-3 max-w-[40ch] text-[15px] text-black/60">32 marques, du plus classique au plus sportif.
+      </p>
+    </div>
+    <div id="brandsTrack" class="mtrack mt-10 flex flex-col gap-5 md:mt-12 md:gap-8">
+      <div class="marquee" style="--dur:70s">
+        <div class="marquee-group"><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Rolex</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Patek
+            Philippe</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Audemars
+            Piguet</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Richard
+            Mille</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Vacheron
+            Constantin</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Jaeger-LeCoultre</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Blancpain</span>
+        </div>
+        <div class="marquee-group marquee-dup" aria-hidden="true"><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Rolex</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Patek
+            Philippe</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Audemars
+            Piguet</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Richard
+            Mille</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Vacheron
+            Constantin</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Jaeger-LeCoultre</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Blancpain</span>
+        </div>
+        <div class="marquee-group marquee-dup" aria-hidden="true"><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Rolex</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Patek
+            Philippe</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Audemars
+            Piguet</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Richard
+            Mille</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Vacheron
+            Constantin</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Jaeger-LeCoultre</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Blancpain</span>
+        </div>
+        <div class="marquee-group marquee-dup" aria-hidden="true"><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Rolex</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Patek
+            Philippe</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Audemars
+            Piguet</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Richard
+            Mille</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Vacheron
+            Constantin</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Jaeger-LeCoultre</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Blancpain</span>
+        </div>
+      </div>
+      <div class="marquee rev" style="--dur:85s">
+        <div class="marquee-group"><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Breguet</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Omega</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Cartier</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">TAG
+            Heuer</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Longines</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Tudor</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Hublot</span>
+        </div>
+        <div class="marquee-group marquee-dup" aria-hidden="true"><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Breguet</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Omega</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Cartier</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">TAG
+            Heuer</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Longines</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Tudor</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Hublot</span>
+        </div>
+        <div class="marquee-group marquee-dup" aria-hidden="true"><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Breguet</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Omega</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Cartier</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">TAG
+            Heuer</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Longines</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Tudor</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Hublot</span>
+        </div>
+        <div class="marquee-group marquee-dup" aria-hidden="true"><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Breguet</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Omega</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Cartier</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">TAG
+            Heuer</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Longines</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Tudor</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Hublot</span>
+        </div>
+      </div>
+      <div class="marquee" style="--dur:75s">
+        <div class="marquee-group"><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Breitling</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">IWC
+            Schaffhausen</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Tissot</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Casio</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">G-Shock</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Seiko</span>
+        </div>
+        <div class="marquee-group marquee-dup" aria-hidden="true"><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Breitling</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">IWC
+            Schaffhausen</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Tissot</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Casio</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">G-Shock</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Seiko</span>
+        </div>
+        <div class="marquee-group marquee-dup" aria-hidden="true"><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Breitling</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">IWC
+            Schaffhausen</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Tissot</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Casio</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">G-Shock</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Seiko</span>
+        </div>
+        <div class="marquee-group marquee-dup" aria-hidden="true"><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Breitling</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">IWC
+            Schaffhausen</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Tissot</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Casio</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">G-Shock</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Seiko</span>
+        </div>
+      </div>
+      <div class="marquee rev" style="--dur:90s">
+        <div class="marquee-group"><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Citizen</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Orient</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Swatch</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Timex</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Q&amp;Q</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Skmei</span>
+        </div>
+        <div class="marquee-group marquee-dup" aria-hidden="true"><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Citizen</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Orient</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Swatch</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Timex</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Q&amp;Q</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Skmei</span>
+        </div>
+        <div class="marquee-group marquee-dup" aria-hidden="true"><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Citizen</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Orient</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Swatch</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Timex</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Q&amp;Q</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Skmei</span>
+        </div>
+        <div class="marquee-group marquee-dup" aria-hidden="true"><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Citizen</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Orient</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Swatch</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Timex</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Q&amp;Q</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Skmei</span>
+        </div>
+      </div>
+      <div class="marquee" style="--dur:80s">
+        <div class="marquee-group"><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Fossil</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Armani
+            Exchange</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Michael
+            Kors</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Hugo
+            Boss</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Tommy
+            Hilfiger</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Guess</span>
+        </div>
+        <div class="marquee-group marquee-dup" aria-hidden="true"><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Fossil</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Armani
+            Exchange</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Michael
+            Kors</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Hugo
+            Boss</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Tommy
+            Hilfiger</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Guess</span>
+        </div>
+        <div class="marquee-group marquee-dup" aria-hidden="true"><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Fossil</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Armani
+            Exchange</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Michael
+            Kors</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Hugo
+            Boss</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Tommy
+            Hilfiger</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Guess</span>
+        </div>
+        <div class="marquee-group marquee-dup" aria-hidden="true"><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Fossil</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Armani
+            Exchange</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Michael
+            Kors</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Hugo
+            Boss</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Tommy
+            Hilfiger</span><span
+            class="serif whitespace-nowrap text-[34px] font-light leading-none tracking-[-0.02em] transition md:text-[60px] md:hover:text-[#8A6D3B]">Guess</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== NOUVEAUTÉS ====================
+       Cartes inspirées du template 21st.dev « YukoHealth Storefront » : panneau carré à dégradé doux, montre centrée,
+       étiquettes (catégorie, Indisponible), bouton d'ajout sur la photo (bas droite), nom + description + prix centrés et resserrés.
+       Toute la carte ouvre la page produit (produit.html?m=slug). Mobile : défilement horizontal ; dès sm : 3 colonnes. -->
+  <section id="nouveautes" class="mx-auto max-w-[1440px] px-6 py-20 md:px-8 md:py-24">
+    <div class="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+      <h2 class="section-title serif font-normal">Nos nouveautés</h2>
+      <a href="boutique.html" class="cta "><span class="cta-label">Voir toute la boutique</span><span
+          class="cta-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 7h10v10" />
+            <path d="M7 17 17 7" />
+          </svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 7h10v10" />
+            <path d="M7 17 17 7" />
+          </svg></span></a>
+    </div>
+    <div
+      class="-mx-6 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 [scrollbar-width:none] sm:mx-0 sm:mt-12 sm:grid sm:grid-cols-3 sm:gap-6 sm:overflow-visible sm:px-0 md:gap-8">
+      <article data-available="true" class="group relative w-[78%] shrink-0 snap-start sm:w-auto">
+        <div class="relative aspect-[4/5] overflow-hidden" style="background:linear-gradient(180deg,#DCE3EA,#EEF1F4)">
+          <!-- CATÉGORIE : Homme / Femme / Mixte (viendra de la base de données) -->
+          <span class="absolute right-4 top-4 bg-white/60 px-3 py-1.5 text-[13px] backdrop-blur-sm">Homme</span>
+          <div class="absolute inset-0 grid place-items-center p-10 pt-16">
+            <!-- 📷 PHOTO : ./images/nouveaute-aventure.png (PNG transparent, montre de face) -->
+            <img src="./images/nouveaute-aventure.png" alt="Montre Aventure" data-slot="PHOTO MONTRE" data-ph="300x420"
+              onerror="slotFallback(this)"
+              class="max-h-full w-auto object-contain transition-transform duration-700 group-hover:scale-105" />
+          </div>
+          <button data-add data-name="Aventure" data-price="25000" aria-label="Ajouter Aventure au panier"
+            title="Ajouter au panier" class="add-btn absolute bottom-3 right-3 z-10"><span
+              class="add-label">Ajouter</span><span class="add-ico"><svg viewBox="0 0 24 24" width="20" height="20"
+                fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"
+                aria-hidden="true">
+                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+                <path d="M3 6h18" />
+                <path d="M16 10a4 4 0 0 1-8 0" />
+              </svg></span></button>
+        </div>
+        <!-- Texte centré, resserré. Le nom est un lien étiré sur toute la carte → page produit -->
+        <div class="mt-5 text-center">
+          <h3 class="serif text-[24px]"><a href="produit.html?m=aventure"
+              class="after:absolute after:inset-0 after:content-['']">Aventure</a></h3>
+          <p class="mx-auto mt-1 max-w-[30ch] text-[14px] leading-[1.6] text-black/60">Pour le sport et les sorties.</p>
+          <!-- DESCRIPTION : à adapter -->
+          <p class="mt-2 text-[16px] font-medium">25 000 FCFA</p> <!-- PRIX : à remplacer -->
+        </div>
+      </article>
+      <article data-available="true" class="group relative w-[78%] shrink-0 snap-start sm:w-auto">
+        <div class="relative aspect-[4/5] overflow-hidden" style="background:linear-gradient(180deg,#E7DFD0,#F3EEE4)">
+          <!-- CATÉGORIE : Homme / Femme / Mixte (viendra de la base de données) -->
+          <span class="absolute right-4 top-4 bg-white/60 px-3 py-1.5 text-[13px] backdrop-blur-sm">Mixte</span>
+          <div class="absolute inset-0 grid place-items-center p-10 pt-16">
+            <!-- 📷 PHOTO : ./images/nouveaute-classique.png (PNG transparent, montre de face) -->
+            <img src="./images/nouveaute-classique.png" alt="Montre Classique" data-slot="PHOTO MONTRE"
+              data-ph="300x420" onerror="slotFallback(this)"
+              class="max-h-full w-auto object-contain transition-transform duration-700 group-hover:scale-105" />
+          </div>
+          <button data-add data-name="Classique" data-price="28000" aria-label="Ajouter Classique au panier"
+            title="Ajouter au panier" class="add-btn absolute bottom-3 right-3 z-10"><span
+              class="add-label">Ajouter</span><span class="add-ico"><svg viewBox="0 0 24 24" width="20" height="20"
+                fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"
+                aria-hidden="true">
+                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+                <path d="M3 6h18" />
+                <path d="M16 10a4 4 0 0 1-8 0" />
+              </svg></span></button>
+        </div>
+        <!-- Texte centré, resserré. Le nom est un lien étiré sur toute la carte → page produit -->
+        <div class="mt-5 text-center">
+          <h3 class="serif text-[24px]"><a href="produit.html?m=classique"
+              class="after:absolute after:inset-0 after:content-['']">Classique</a></h3>
+          <p class="mx-auto mt-1 max-w-[30ch] text-[14px] leading-[1.6] text-black/60">Sobre, pour tous les jours.</p>
+          <!-- DESCRIPTION : à adapter -->
+          <p class="mt-2 text-[16px] font-medium">28 000 FCFA</p> <!-- PRIX : à remplacer -->
+        </div>
+      </article>
+      <article data-available="false" class="group relative w-[78%] shrink-0 snap-start sm:w-auto">
+        <div class="relative aspect-[4/5] overflow-hidden" style="background:linear-gradient(180deg,#D9E2DC,#EBF0EC)">
+          <span class="absolute left-4 top-4 bg-white px-3 py-1.5 text-[13px] text-black">Indisponible</span>
+          <!-- CATÉGORIE : Homme / Femme / Mixte (viendra de la base de données) -->
+          <span class="absolute right-4 top-4 bg-white/60 px-3 py-1.5 text-[13px] backdrop-blur-sm">Femme</span>
+          <div class="absolute inset-0 grid place-items-center p-10 pt-16">
+            <!-- 📷 PHOTO : ./images/nouveaute-chronographe.png (PNG transparent, montre de face) -->
+            <img src="./images/nouveaute-chronographe.png" alt="Montre Chronographe" data-slot="PHOTO MONTRE"
+              data-ph="300x420" onerror="slotFallback(this)"
+              class="max-h-full w-auto object-contain transition-transform duration-700 group-hover:scale-105 opacity-50 grayscale" />
+          </div>
+
+        </div>
+        <!-- Texte centré, resserré. Le nom est un lien étiré sur toute la carte → page produit -->
+        <div class="mt-5 text-center">
+          <h3 class="serif text-[24px] text-black/45"><a href="produit.html?m=chronographe"
+              class="after:absolute after:inset-0 after:content-['']">Chronographe</a></h3>
+          <p class="mx-auto mt-1 max-w-[30ch] text-[14px] leading-[1.6] text-black/60">Avec compteurs sur le cadran.</p>
+          <!-- DESCRIPTION : à adapter -->
+          <p class="mt-2 text-[16px] font-medium text-black/45">32 000 FCFA</p> <!-- PRIX : à remplacer -->
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ==================== COULEURS ====================
+       Mosaïque en défilement vertical infini (adaptée du prompt motionsite « ATRIUM MTL »).
+       Pleine largeur, sans marge, sans arrondi. 2 colonnes sur mobile, 4 sur tablette, 6 sur grand écran. Le décalage entre colonnes vient de animation-delay (jamais de marge : elle créerait un trou à chaque boucle).
+       Les colonnes montent et descendent en alternance ; vitesse : animation-duration de chaque .mcol (secondes, plus grand = plus lent).
+       Décorative (aria-hidden). Sans animation si le visiteur a réduit les animations.
+       📷 PHOTOS : montres PNG fond transparent (liste des fichiers dans les commentaires). Les tuiles de couleur n'ont pas de photo. -->
+  <section id="couleurs" class="pb-32 md:pb-44">
+    <div class="mx-auto flex max-w-[1440px] flex-col gap-6 px-6 md:flex-row md:items-end md:justify-between md:px-8">
+      <h2 class="section-title serif font-normal">Une montre,<br />plusieurs couleurs</h2>
+      <div class="max-w-[42ch]">
+        <p class="text-[16px] leading-[1.75] text-black/60">Bleu nuit, vert, bordeaux, noir ou or : choisissez la
+          couleur qui vous ressemble, puis commandez sur WhatsApp.</p>
+        <a href="boutique.html" class="cta mt-6"><span class="cta-label">Voir la boutique</span><span
+            class="cta-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 7h10v10" />
+              <path d="M7 17 17 7" />
+            </svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 7h10v10" />
+              <path d="M7 17 17 7" />
+            </svg></span></a>
+      </div>
+    </div>
+    <div
+      class="mosaic mt-16 grid h-[560px] grid-cols-2 gap-3 overflow-hidden md:h-[700px] sm:grid-cols-4 lg:grid-cols-6"
+      aria-hidden="true">
+      <div class="">
+        <div class="mcol" style="animation-duration:40s;animation-delay:0s">
+          <div class="cell solid" style="background:#14243D;color:#fff"><span class="serif">Bleu nuit</span></div>
+          <div class="cell" style="background:#D9DBDD">
+            <!-- 📷 PHOTO : photos/montre-bracelet-acier.png (PNG transparent, montre de face, portrait) -->
+            <img src="photos/montre-bracelet-acier.png" alt="" loading="lazy" data-slot="PHOTO MONTRE" data-ph="300x420"
+              onerror="slotFallback(this)" class="h-full w-full object-contain p-6" />
+          </div>
+          <div class="cell solid" style="background:#8C2F2F;color:#fff"><span class="serif">Bordeaux</span></div>
+          <div class="cell" style="background:#EFEBE2">
+            <!-- 📷 PHOTO : photos/watch_ruban_green_final.png (PNG transparent, montre de face, portrait) -->
+            <img src="photos/watch_ruban_green_final.png" alt="" loading="lazy" data-slot="PHOTO MONTRE"
+              data-ph="300x420" onerror="slotFallback(this)" class="h-full w-full object-contain p-6" />
+          </div>
+          <div class="cell solid" style="background:#C9A96A;color:#1A1A1A"><span class="serif">Or</span></div>
+        </div>
+      </div>
+      <div class="">
+        <div class="mcol up" style="animation-duration:46s;animation-delay:-9s">
+          <div class="cell" style="background:#D9DBDD">
+            <!-- 📷 PHOTO : photos/vacheron_constantin_noir_sans_fond.png (PNG transparent, montre de face, portrait) -->
+            <img src="photos/vacheron_constantin_noir_sans_fond.png" alt="" loading="lazy" data-slot="PHOTO MONTRE"
+              data-ph="300x420" onerror="slotFallback(this)" class="h-full w-full object-contain p-6" />
+          </div>
+          <div class="cell solid" style="background:#1A1A1A;color:#fff"><span class="serif">Noir</span></div>
+          <div class="cell" style="background:#EFEBE2">
+            <!-- 📷 PHOTO : photos/Montre-Georges-Look.webp (PNG transparent, montre de face, portrait) -->
+            <img src="photos/Montre-Georges-Look.webp" alt="" loading="lazy" data-slot="PHOTO MONTRE" data-ph="300x420"
+              onerror="slotFallback(this)" class="h-full w-full object-contain p-6" />
+          </div>
+          <div class="cell solid" style="background:#EFEBE2;color:#1A1A1A"><span class="serif">Écru</span></div>
+          <div class="cell" style="background:#E8DCC0">
+            <!-- 📷 PHOTO : ./images/nouveaute-aventure.png (PNG transparent, montre de face, portrait) -->
+            <img src="./images/nouveaute-aventure.png" alt="" loading="lazy" data-slot="PHOTO MONTRE" data-ph="300x420"
+              onerror="slotFallback(this)" class="h-full w-full object-contain p-6" />
+          </div>
+        </div>
+      </div>
+      <div class="hidden sm:block">
+        <div class="mcol" style="animation-duration:38s;animation-delay:-4s">
+          <div class="cell solid" style="background:#C9A96A;color:#1A1A1A"><span class="serif">Or</span></div>
+          <div class="cell" style="background:#EFEBE2">
+            <!-- 📷 PHOTO : photos/final_xii_transparent.png (PNG transparent, montre de face, portrait) -->
+            <img src="photos/final_xii_transparent.png" alt="" loading="lazy" data-slot="PHOTO MONTRE" data-ph="300x420"
+              onerror="slotFallback(this)" class="h-full w-full object-contain p-6" />
+          </div>
+          <div class="cell solid" style="background:#D9DBDD;color:#1A1A1A"><span class="serif">Acier</span></div>
+          <div class="cell" style="background:#E8DCC0">
+            <!-- 📷 PHOTO : ./images/parfaite-nocturne.png (PNG transparent, montre de face, portrait) -->
+            <img src="./images/parfaite-nocturne.png" alt="" loading="lazy" data-slot="PHOTO MONTRE" data-ph="300x420"
+              onerror="slotFallback(this)" class="h-full w-full object-contain p-6" />
+          </div>
+          <div class="cell solid" style="background:#2F5D46;color:#fff"><span class="serif">Vert</span></div>
+        </div>
+      </div>
+      <div class="hidden sm:block">
+        <div class="mcol up" style="animation-duration:44s;animation-delay:-14s">
+          <div class="cell" style="background:#EFEBE2">
+            <!-- 📷 PHOTO : ./images/nouveaute-aventure.png (PNG transparent, montre de face, portrait) -->
+            <img src="./images/nouveaute-aventure.png" alt="" loading="lazy" data-slot="PHOTO MONTRE" data-ph="300x420"
+              onerror="slotFallback(this)" class="h-full w-full object-contain p-6" />
+          </div>
+          <div class="cell solid" style="background:#14243D;color:#fff"><span class="serif">Bleu nuit</span></div>
+          <div class="cell" style="background:#E8DCC0">
+            <!-- 📷 PHOTO : photos/montre_argent_cuir_noir_sans_fond.png (PNG transparent, montre de face, portrait) -->
+            <img src="photos/montre_argent_cuir_noir_sans_fond.png" alt="" loading="lazy" data-slot="PHOTO MONTRE"
+              data-ph="300x420" onerror="slotFallback(this)" class="h-full w-full object-contain p-6" />
+          </div>
+          <div class="cell solid" style="background:#8C2F2F;color:#fff"><span class="serif">Bordeaux</span></div>
+          <div class="cell" style="background:#D9DBDD">
+            <!-- 📷 PHOTO : photos/vacheron_constantin_noir_sans_fond.png (PNG transparent, montre de face, portrait) -->
+            <img src="photos/vacheron_constantin_noir_sans_fond.png" alt="" loading="lazy" data-slot="PHOTO MONTRE"
+              data-ph="300x420" onerror="slotFallback(this)" class="h-full w-full object-contain p-6" />
+          </div>
+        </div>
+      </div>
+      <div class="hidden lg:block">
+        <div class="mcol" style="animation-duration:36s;animation-delay:-7s">
+          <div class="cell solid" style="background:#2F5D46;color:#fff"><span class="serif">Vert</span></div>
+          <div class="cell" style="background:#E8DCC0">
+            <!-- 📷 PHOTO : photos/montre-bracelet-acier.png (PNG transparent, montre de face, portrait) -->
+            <img src="photos/montre-bracelet-acier.png" alt="" loading="lazy" data-slot="PHOTO MONTRE" data-ph="300x420"
+              onerror="slotFallback(this)" class="h-full w-full object-contain p-6" />
+          </div>
+          <div class="cell solid" style="background:#1A1A1A;color:#fff"><span class="serif">Noir</span></div>
+          <div class="cell" style="background:#D9DBDD">
+            <!-- 📷 PHOTO : photos/watch_ruban_green_final.png (PNG transparent, montre de face, portrait) -->
+            <img src="photos/watch_ruban_green_final.png" alt="" loading="lazy" data-slot="PHOTO MONTRE"
+              data-ph="300x420" onerror="slotFallback(this)" class="h-full w-full object-contain p-6" />
+          </div>
+          <div class="cell solid" style="background:#EFEBE2;color:#1A1A1A"><span class="serif">Écru</span></div>
+        </div>
+      </div>
+      <div class="hidden lg:block">
+        <div class="mcol up" style="animation-duration:42s;animation-delay:-18s">
+          <div class="cell" style="background:#E8DCC0">
+            <!-- 📷 PHOTO : photos/vacheron_constantin_noir_sans_fond.png (PNG transparent, montre de face, portrait) -->
+            <img src="photos/vacheron_constantin_noir_sans_fond.png" alt="" loading="lazy" data-slot="PHOTO MONTRE"
+              data-ph="300x420" onerror="slotFallback(this)" class="h-full w-full object-contain p-6" />
+          </div>
+          <div class="cell solid" style="background:#C9A96A;color:#1A1A1A"><span class="serif">Or</span></div>
+          <div class="cell" style="background:#D9DBDD">
+            <!-- 📷 PHOTO : photos/Montre-Georges-Look.webp (PNG transparent, montre de face, portrait) -->
+            <img src="photos/Montre-Georges-Look.webp" alt="" loading="lazy" data-slot="PHOTO MONTRE" data-ph="300x420"
+              onerror="slotFallback(this)" class="h-full w-full object-contain p-6" />
+          </div>
+          <div class="cell solid" style="background:#D9DBDD;color:#1A1A1A"><span class="serif">Acier</span></div>
+          <div class="cell" style="background:#EFEBE2">
+            <!-- 📷 PHOTO : ./images/nouveaute-aventure.png (PNG transparent, montre de face, portrait) -->
+            <img src="./images/nouveaute-aventure.png" alt="" loading="lazy" data-slot="PHOTO MONTRE" data-ph="300x420"
+              onerror="slotFallback(this)" class="h-full w-full object-contain p-6" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== NOS ATOUTS ====================
+       Bento (adapté du composant 21st.dev « FeatureBento ») : 1 grande carte 2×2 + 5 cartes. Blocs plats, sans arrondi, sans faux chiffres.
+       Mobile : une carte par ligne. -->
+  <section id="atouts" class="mx-auto max-w-[1440px] px-6 pb-32 md:px-8 md:pb-44">
+    <!-- Texte qui se révèle mot par mot au scroll (GSAP). Sans JavaScript, il s'affiche normalement. -->
+    <p id="manifesto"
+      class="serif max-w-[24ch] text-[34px] font-light leading-[1.05] tracking-[-0.03em] md:text-[64px]">Chaque modèle
+      existe en plusieurs couleurs et bracelets. Vous choisissez, nous préparons le reste.</p>
+
+    <div class="mt-28 grid grid-cols-1 gap-4 md:auto-rows-[300px] md:grid-cols-3">
+      <!-- A : grande carte -->
+      <article
+        class="group flex min-h-[420px] flex-col bg-[#1A1A1A] p-8 text-white md:col-span-2 md:row-span-2 md:p-10">
+        <div class="grid flex-1 place-items-center overflow-hidden">
+          <!-- 📷 PHOTO : photos/montre-bracelet-acier.png (PNG transparent, vue de face) -->
+          <img src="photos/montre-bracelet-acier.png" alt="Montre à bracelet acier" loading="lazy"
+            data-slot="PHOTO MONTRE" data-ph="400x500" onerror="slotFallback(this)"
+            class="max-h-[300px] w-auto object-contain transition-transform duration-700 group-hover:scale-105 md:max-h-[430px]" />
+        </div>
+        <h3 class="serif mt-6 text-center text-[32px]">Pour chaque occasion</h3>
+        <p class="mx-auto mt-2 max-w-[40ch] text-center text-[15px] leading-[1.7] text-white/65">Travail, sorties,
+          cérémonies : le bon modèle existe.</p>
+      </article>
+      <!-- B -->
+      <article class="group flex min-h-[300px] flex-col bg-[#EFEBE2] p-6 text-[#1A1A1A]">
+        <div class="grid flex-1 place-items-center overflow-hidden">
+          <!-- 📷 PHOTO : photos/vacheron_constantin_noir_sans_fond.png (PNG transparent) -->
+          <img src="photos/vacheron_constantin_noir_sans_fond.png" alt="Montre à bracelet noir" loading="lazy"
+            data-slot="PHOTO MONTRE" data-ph="400x500" onerror="slotFallback(this)"
+            class="max-h-[150px] w-auto object-contain transition-transform duration-700 group-hover:scale-105" />
+        </div>
+        <h3 class="serif mt-4 text-center text-[22px]">Bracelets au choix</h3>
+        <p class="mt-1 text-center text-[14px] text-black/60">Acier, cuir ou tissu.</p>
+      </article>
+      <!-- C : chiffre réel (liste de marques) -->
+      <article class="flex min-h-[300px] flex-col justify-between bg-gold p-8 text-[#1A1A1A]">
+        <p class="serif text-[96px] font-light leading-none tracking-[-0.04em]">32</p>
+        <p class="text-[15px] leading-[1.6]">marques de montres, de Rolex à Casio, à découvrir plus haut.</p>
+      </article>
+      <!-- D : appel à l'action -->
+      <a href="#boutique" class="group flex min-h-[300px] flex-col justify-between bg-[#1A1A1A] p-8 text-white">
+        <span
+          class="grid h-10 w-10 place-items-center bg-white/15 text-[18px] transition group-hover:rotate-45 group-hover:bg-white/25"
+          aria-hidden="true">↗</span>
+        <h3 class="serif text-[26px] leading-[1.15]">Choisissez, ajoutez au panier, payez en ligne</h3>
+      </a>
+      <!-- E -->
+      <article class="group flex min-h-[300px] flex-col bg-[#EFEBE2] p-6 text-[#1A1A1A]">
+        <div class="grid flex-1 place-items-center overflow-hidden">
+          <!-- 📷 PHOTO : photos/watch_ruban_green_final.png (PNG transparent) -->
+          <img src="photos/watch_ruban_green_final.png" alt="Montre à bracelet vert" loading="lazy"
+            data-slot="PHOTO MONTRE" data-ph="400x500" onerror="slotFallback(this)"
+            class="max-h-[150px] w-auto object-contain transition-transform duration-700 group-hover:scale-105" />
+        </div>
+        <h3 class="serif mt-4 text-center text-[22px]">Toutes les couleurs</h3>
+        <p class="mt-1 text-center text-[14px] text-black/60">Un même modèle, plusieurs teintes.</p>
+      </article>
+      <!-- F : chiffre réel (catégories) -->
+      <a href="#boutique"
+        class="flex min-h-[300px] flex-col justify-between bg-black/[0.045] p-8 text-[#1A1A1A] transition hover:bg-black/[0.08]">
+        <p class="serif text-[96px] font-light leading-none tracking-[-0.04em]">3</p>
+        <p class="text-[15px] leading-[1.6]">catégories : Homme, Femme et Mixte. Voir la boutique.</p>
+      </a>
+    </div>
+  </section>
+
+  <!-- ==================== BOUTIQUE ====================
+       ⚙️ Le JavaScript du bas de page lit : .product-card (data-cat, data-name), #filters, .filter-btn, #noResult, [data-add]. Ne pas renommer. -->
+  <section id="boutique" class="mx-auto max-w-[1440px] px-6 pb-32 md:px-8 md:pb-44">
+    <div class="flex flex-col justify-between gap-8 md:flex-row md:items-end">
+      <h2 class="section-title serif font-normal">Trouvez la montre<br />qui vous correspond</h2>
+      <div id="filters" class="flex flex-wrap gap-x-6 gap-y-2">
+        <button data-filter="Tous"
+          class="filter-btn border-b border-black pb-1 text-[14px] text-black transition">Tous</button>
+        <button data-filter="Homme"
+          class="filter-btn border-b border-transparent pb-1 text-[14px] text-black/45 transition hover:text-black">Homme</button>
+        <button data-filter="Femme"
+          class="filter-btn border-b border-transparent pb-1 text-[14px] text-black/45 transition hover:text-black">Femme</button>
+        <button data-filter="Mixte"
+          class="filter-btn border-b border-transparent pb-1 text-[14px] text-black/45 transition hover:text-black">Mixte</button>
+      </div>
+    </div>
+    <div id="productsGrid" class="mt-12 grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-4 lg:gap-x-6">
+      <article class="product-card group relative" data-cat="Tous Femme" data-name="L'Essentielle"
+        data-available="true">
+        <div class="relative aspect-[4/5] overflow-hidden" style="background:#F1F0EC">
+          <span class="absolute left-3 top-3 bg-white/70 px-2.5 py-1 text-[12px] backdrop-blur-sm">Femme</span>
+          <div class="absolute inset-0 grid place-items-center p-6 pt-12">
+            <!-- 📷 PHOTO : ./images/parfaite-lessentielle.png (PNG transparent, portrait) -->
+            <img src="./images/parfaite-lessentielle.png" alt="Montre L'Essentielle" data-slot="PHOTO MONTRE"
+              data-ph="300x420" onerror="slotFallback(this)"
+              class="max-h-full w-auto object-contain transition-transform duration-700 group-hover:scale-105" />
+          </div>
+          <button data-add data-name="L'Essentielle" data-price="22000" aria-label="Ajouter L'Essentielle au panier"
+            title="Ajouter au panier" class="add-btn absolute bottom-3 right-3 z-10"><span
+              class="add-label">Ajouter</span><span class="add-ico"><svg viewBox="0 0 24 24" width="20" height="20"
+                fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"
+                aria-hidden="true">
+                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+                <path d="M3 6h18" />
+                <path d="M16 10a4 4 0 0 1-8 0" />
+              </svg></span></button>
+        </div>
+        <!-- Nom à gauche, prix à droite, sur la même ligne (aligné avec les bords du panneau). Nom = lien étiré → page produit -->
+        <div class="mt-3 flex items-baseline justify-between gap-3">
+          <h3 class="serif text-[18px] leading-tight md:text-[20px]"><a href="produit.html?m=lessentielle"
+              class="after:absolute after:inset-0 after:content-['']">L'Essentielle</a></h3>
+          <p class="shrink-0 text-[14px] font-medium">22 000 FCFA</p> <!-- PRIX : à remplacer -->
+        </div>
+        <p class="mt-0.5 text-[13px] text-black/50">Montre femme</p>
+      </article>
+      <article class="product-card group relative" data-cat="Tous Homme" data-name="Nocturne" data-available="true">
+        <div class="relative aspect-[4/5] overflow-hidden" style="background:#E9EDF1">
+          <span class="absolute left-3 top-3 bg-white/70 px-2.5 py-1 text-[12px] backdrop-blur-sm">Homme</span>
+          <div class="absolute inset-0 grid place-items-center p-6 pt-12">
+            <!-- 📷 PHOTO : ./images/parfaite-nocturne.png (PNG transparent, portrait) -->
+            <img src="./images/parfaite-nocturne.png" alt="Montre Nocturne" data-slot="PHOTO MONTRE" data-ph="300x420"
+              onerror="slotFallback(this)"
+              class="max-h-full w-auto object-contain transition-transform duration-700 group-hover:scale-105" />
+          </div>
+          <button data-add data-name="Nocturne" data-price="27000" aria-label="Ajouter Nocturne au panier"
+            title="Ajouter au panier" class="add-btn absolute bottom-3 right-3 z-10"><span
+              class="add-label">Ajouter</span><span class="add-ico"><svg viewBox="0 0 24 24" width="20" height="20"
+                fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"
+                aria-hidden="true">
+                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+                <path d="M3 6h18" />
+                <path d="M16 10a4 4 0 0 1-8 0" />
+              </svg></span></button>
+        </div>
+        <!-- Nom à gauche, prix à droite, sur la même ligne (aligné avec les bords du panneau). Nom = lien étiré → page produit -->
+        <div class="mt-3 flex items-baseline justify-between gap-3">
+          <h3 class="serif text-[18px] leading-tight md:text-[20px]"><a href="produit.html?m=nocturne"
+              class="after:absolute after:inset-0 after:content-['']">Nocturne</a></h3>
+          <p class="shrink-0 text-[14px] font-medium">27 000 FCFA</p> <!-- PRIX : à remplacer -->
+        </div>
+        <p class="mt-0.5 text-[13px] text-black/50">Montre homme</p>
+      </article>
+      <article class="product-card group relative" data-cat="Tous Mixte" data-name="Héritage" data-available="true">
+        <div class="relative aspect-[4/5] overflow-hidden" style="background:#EFE9E1">
+          <span class="absolute left-3 top-3 bg-white/70 px-2.5 py-1 text-[12px] backdrop-blur-sm">Mixte</span>
+          <div class="absolute inset-0 grid place-items-center p-6 pt-12">
+            <!-- 📷 PHOTO : ./images/parfaite-heritage.png (PNG transparent, portrait) -->
+            <img src="./images/parfaite-heritage.png" alt="Montre Héritage" data-slot="PHOTO MONTRE" data-ph="300x420"
+              onerror="slotFallback(this)"
+              class="max-h-full w-auto object-contain transition-transform duration-700 group-hover:scale-105" />
+          </div>
+          <button data-add data-name="Héritage" data-price="30000" aria-label="Ajouter Héritage au panier"
+            title="Ajouter au panier" class="add-btn absolute bottom-3 right-3 z-10"><span
+              class="add-label">Ajouter</span><span class="add-ico"><svg viewBox="0 0 24 24" width="20" height="20"
+                fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"
+                aria-hidden="true">
+                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+                <path d="M3 6h18" />
+                <path d="M16 10a4 4 0 0 1-8 0" />
+              </svg></span></button>
+        </div>
+        <!-- Nom à gauche, prix à droite, sur la même ligne (aligné avec les bords du panneau). Nom = lien étiré → page produit -->
+        <div class="mt-3 flex items-baseline justify-between gap-3">
+          <h3 class="serif text-[18px] leading-tight md:text-[20px]"><a href="produit.html?m=heritage"
+              class="after:absolute after:inset-0 after:content-['']">Héritage</a></h3>
+          <p class="shrink-0 text-[14px] font-medium">30 000 FCFA</p> <!-- PRIX : à remplacer -->
+        </div>
+        <p class="mt-0.5 text-[13px] text-black/50">Montre mixte</p>
+      </article>
+      <article class="product-card group relative" data-cat="Tous Femme" data-name="Océane" data-available="false">
+        <div class="relative aspect-[4/5] overflow-hidden" style="background:#E8EEE9">
+          <span class="absolute left-3 top-3 bg-white/70 px-2.5 py-1 text-[12px] backdrop-blur-sm">Indisponible</span>
+          <div class="absolute inset-0 grid place-items-center p-6 pt-12">
+            <!-- 📷 PHOTO : ./images/parfaite-oceane.png (PNG transparent, portrait) -->
+            <img src="./images/parfaite-oceane.png" alt="Montre Océane" data-slot="PHOTO MONTRE" data-ph="300x420"
+              onerror="slotFallback(this)"
+              class="max-h-full w-auto object-contain transition-transform duration-700 group-hover:scale-105 opacity-50 grayscale" />
+          </div>
+
+        </div>
+        <!-- Nom à gauche, prix à droite, sur la même ligne (aligné avec les bords du panneau). Nom = lien étiré → page produit -->
+        <div class="mt-3 flex items-baseline justify-between gap-3">
+          <h3 class="serif text-[18px] leading-tight md:text-[20px] text-black/45"><a href="produit.html?m=oceane"
+              class="after:absolute after:inset-0 after:content-['']">Océane</a></h3>
+          <p class="shrink-0 text-[14px] font-medium text-black/45">24 000 FCFA</p> <!-- PRIX : à remplacer -->
+        </div>
+        <p class="mt-0.5 text-[13px] text-black/50">Montre femme</p>
+      </article>
+    </div>
+    <p id="noResult" class="mt-12 hidden text-[15px] text-black/60">Aucune montre trouvée. Essayez un autre mot ou une
+      autre catégorie.</p>
+    <div class="mt-14 flex justify-center"><a href="boutique.html" class="cta"><span class="cta-label">Voir toute la
+          boutique</span><span class="cta-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 7h10v10" />
+            <path d="M7 17 17 7" />
+          </svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 7h10v10" />
+            <path d="M7 17 17 7" />
+          </svg></span></a></div>
+  </section>
+
+  <!-- ==================== QUESTION AVANT DE COMMANDER ====================
+       Bande pleine largeur dorée, sans marge ni arrondi. Le lien [data-wa] reçoit le numéro WhatsApp par le JavaScript existant. -->
+  <section id="question" class="bg-gold text-[#1A1A1A]">
+    <div
+      class="mx-auto grid max-w-[1440px] gap-12 px-6 py-20 md:grid-cols-[1.4fr_1fr] md:items-end md:gap-16 md:px-8 md:py-28 md:mb-8">
+      <h2 class="serif text-[44px] font-light leading-[1.02] tracking-[-0.03em] md:text-[80px]">Une question avant de
+        commander ?</h2>
+      <div>
+        <p class="text-[16px]">Écrivez-nous sur WhatsApp pour connaître :</p>
+        <ul class="mt-4 text-[18px] leading-[1.4]">
+          <li class="border-t border-black/20 py-4">les modèles disponibles</li>
+          <li class="border-t border-black/20 py-4">les délais de livraison</li>
+          <li class="border-y border-black/20 py-4">le budget et les couleurs</li>
+        </ul>
+        <a data-wa href="#" target="_blank" rel="noopener"
+          class="mt-8 inline-flex h-14 items-center gap-3 bg-[#1A1A1A] px-8 text-[16px] text-white transition hover:bg-white hover:text-[#1A1A1A]"><svg
+            viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
+          </svg>Discuter sur WhatsApp</a>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ==================== DES MONTRES MODERNES POUR CHAQUE OCCASION ==================== -->
+  <!--
+    👉 CHOISIR LES PHOTOS DE CETTE SECTION
+    - Ordinateur : photo à droite, fondue dans le panneau gris (change le nom dans la 1re balise <img>).
+    - Téléphone  : la photo devient le FOND de toute la section (change le nom dans la 2e balise <img>).
+    Tu peux mettre la même photo ou deux photos différentes.
+  -->
+  <section class="relative mx-6 mb-8 overflow-hidden rounded-[32px] bg-[#F3F3F2] md:rounded-[40px]">
+
+    <!-- 📷 PHOTO ORDINATEUR : ./images/modern-watch-desktop.jpg
+         Grande photo de montre (le fond gris clair se fond dans le panneau grâce au dégradé à gauche). -->
+    <div class="pointer-events-none absolute inset-y-0 right-0 hidden w-[58%] md:block">
+      <img src="photos\final_xii_transparent.png" alt="Montre moderne" loading="lazy" data-slot="PHOTO ORDINATEUR"
+        data-ph="1000x900" onerror="slotFallback(this)" class="h-full w-full object-cover object-center" />
+      <div class="absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-[#F3F3F2] to-transparent"></div>
+    </div>
+
+    <!-- 📷 PHOTO TÉLÉPHONE (fond de la section) : ./images/modern-watch-mobile.jpg
+         Le fond noir derrière garantit que le texte blanc reste lisible même sans photo. -->
+    <div class="pointer-events-none absolute inset-0 bg-[#0B0D0E] md:hidden">
+      <img src="photos\OIP (4).webp" alt="" aria-hidden="true" loading="lazy" data-slot="PHOTO TÉLÉPHONE (fond)"
+        data-ph="800x1000" onerror="slotFallback(this)" class="h-full w-full object-cover object-center" />
+      <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/45 to-black/25"></div>
+    </div>
+
+    <div class="relative z-10 flex min-h-[520px] items-end p-7 md:min-h-[600px] md:items-center md:p-16">
+      <div class="max-w-[460px] text-white md:text-[#1A1A1A]">
+        <h2 class="serif text-[38px] leading-[0.95] tracking-[-0.02em] md:text-[56px]">Des montres modernes pour chaque
+          occasion</h2>
+        <p class="mt-5 max-w-[36ch] text-[15px] leading-[1.7] text-white/80 md:text-black/55">Du bureau à vos soirées,
+          une
+          montre qui s'adapte. Cadran sobre, finition soignée, élégance discrète.</p>
+        <a href="#boutique"
+          class="mt-8 inline-flex h-[52px] items-center rounded-full bg-white px-7 text-[15px] font-medium text-black transition hover:bg-gold md:bg-black md:text-white md:hover:bg-[#333]">Explorer
+          la collection</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== FOOTER ====================
+       Pleine largeur : aucune marge, aucun arrondi. 4 colonnes, ligne de droits, signature géante en bas. -->
+  <footer id="contact" class="serif relative overflow-hidden bg-[#0B0D0E] text-white">
+    <div class="mx-auto max-w-[1440px] px-6 pt-20 md:px-8 md:pt-28">
+      <div class="grid gap-14 md:grid-cols-[1.5fr_1fr_1fr_1.2fr]">
+        <div>
+          <p class="max-w-[24ch] text-[26px] font-light leading-[1.2] md:text-[32px]">Montres pour homme, femme et
+            mixtes, du classique au sport.</p>
+          <a data-wa href="#" target="_blank" rel="noopener"
+            class="mt-8 inline-flex h-12 items-center gap-3 border border-white/30 px-6 text-[16px] transition hover:border-gold hover:bg-gold hover:text-[#0B0D0E]"><svg
+              viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
+            </svg>Commander sur WhatsApp</a>
+        </div>
+        <nav aria-label="Pied de page" class="flex flex-col gap-3 text-[17px] text-white/75">
+          <p class="mb-2 text-[14px] text-white/40">Naviguer</p>
+          <a href="#accueil" class="transition hover:text-gold">Accueil</a>
+          <a href="#marques" class="transition hover:text-gold">Marques</a>
+          <a href="#nouveautes" class="transition hover:text-gold">Nouveautés</a>
+          <a href="#boutique" class="transition hover:text-gold">Boutique</a>
+          <a href="#atouts" class="transition hover:text-gold">Nos atouts</a>
+        </nav>
+        <nav aria-label="Catégories" class="flex flex-col gap-3 text-[17px] text-white/75">
+          <p class="mb-2 text-[14px] text-white/40">Catégories</p>
+          <a href="#boutique" data-filter-link="Homme" class="transition hover:text-gold">Homme</a>
+          <a href="#boutique" data-filter-link="Femme" class="transition hover:text-gold">Femme</a>
+          <a href="#boutique" data-filter-link="Mixte" class="transition hover:text-gold">Mixte</a>
+        </nav>
+        <div class="flex flex-col gap-3 text-[17px] text-white/75">
+          <p class="mb-2 text-[14px] text-white/40">Nous joindre</p>
+          <a href="tel:+2290140511967" class="transition hover:text-gold">+229 01 40 51 19 67</a>
+          <!-- NUMÉRO : à vérifier avec le client (10 chiffres, préfixe 01, depuis le 30/11/2024) -->
+          <span>Cotonou, Bénin</span>
+          <span>Livraison à Cotonou et environs</span>
+          <span>7j/7, de 8h à 20h</span> <!-- HORAIRES : à valider -->
+          <a href="mailto:zomakpeezechiel@icloud.com"
+            class="break-all transition hover:text-gold">zomakpeezechiel@icloud.com</a>
+          <!-- E-MAIL : à retirer si le client ne veut pas l'afficher -->
+          <a href="https://www.tiktok.com/@brunozomakpe" target="_blank" rel="noopener"
+            class="transition hover:text-gold">TikTok : @brunozomakpe</a>
+        </div>
+      </div>
+      <div
+        class="mt-20 flex flex-col gap-2 border-t border-white/10 pt-6 text-[14px] text-white/40 md:flex-row md:items-center md:justify-between">
+        <span>© 2026 Chrono Bénin. Tous droits réservés.</span>
+        <a href="#accueil" class="transition hover:text-white">Retour en haut ↑</a>
+      </div>
+    </div>
+    <!-- Signature géante, décorative (invisible pour les lecteurs d'écran) -->
+    <p aria-hidden="true"
+      class="-mb-[2vw] mt-10 select-none whitespace-nowrap text-center text-[16vw] font-light leading-[0.78] tracking-[-0.04em] text-white">
+      Chrono Bénin</p>
+  </footer>
+
+  <!-- ==================== BOUTON PANIER FLOTTANT ==================== -->
+  <button
+    class="open-cart fixed bottom-5 right-5 z-40 flex items-center gap-2 rounded-full border border-white/10 bg-black py-3 pl-4 pr-5 text-sm font-medium text-white shadow-xl"
+    aria-label="Ouvrir le panier">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="8" cy="21" r="1" />
+      <circle cx="19" cy="21" r="1" />
+      <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
+    </svg>
+    Panier
+    <span
+      class="cart-count grid h-5 min-w-[20px] place-items-center rounded-full bg-gold px-1 text-xs font-semibold text-black">0</span>
+  </button>
+
+  <!-- ==================== PANIER (tiroir) ==================== -->
+  <div id="overlay" class="fixed inset-0 z-[60] hidden bg-black/50"></div>
+  <aside id="drawer"
+    class="fixed right-0 top-0 z-[70] flex h-full w-full max-w-sm translate-x-full flex-col bg-white text-[#1A1A1A] transition-transform duration-300"
+    aria-label="Panier">
+    <div class="flex items-center justify-between border-b border-black/10 p-5">
+      <h2 class="serif text-[24px]">Mon panier</h2>
+      <button id="closeCart" class="text-3xl leading-none" aria-label="Fermer le panier">×</button>
+    </div>
+    <div id="cartItems" data-lenis-prevent class="flex-1 space-y-4 overflow-y-auto p-5"></div>
+    <div class="border-t border-black/10 p-5">
+      <div class="mb-4 flex justify-between font-semibold"><span>Total</span><span id="cartTotal">0 FCFA</span></div>
+      <a id="payBtn" href="commande.html"
+        class="block rounded-full bg-black py-3.5 text-center font-semibold text-white transition hover:bg-gold hover:text-black">Payer
+        en ligne</a>
+      <p class="mt-2 text-center text-xs text-black/50">Mobile Money (MTN, Moov, Celtiis) ou carte bancaire</p>
+      <a id="orderBtn" href="#" target="_blank" rel="noopener"
+        class="mt-4 block text-center text-sm text-black/60 underline underline-offset-4 transition hover:text-black">Ou
+        commander sur WhatsApp</a>
+    </div>
+  </aside>
+
+  <!-- ==================== NOTIFICATION ==================== -->
+  <div id="toast" role="status"
+    class="pointer-events-none fixed bottom-24 left-1/2 z-[100] -translate-x-1/2 translate-y-4 rounded-full bg-black px-5 py-2.5 text-[13px] text-white opacity-0 transition-all">
+  </div>
+
+  <!-- ==================== SCRIPT ==================== -->
+  <script>
+    // ⚙️ RÉGLAGE : numéro WhatsApp du vendeur, sans le « + » (ex. 22901234567)
+    const WHATSAPP = '2290140511967'; // à vérifier avec le client : ouvrir le lien et contrôler que la bonne discussion s'ouvre
+
+    const $ = (s, r = document) => r.querySelector(s);
+    const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+    const fmt = n => Number(n).toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g, ' ') + ' FCFA';
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const wa = text => `https://wa.me/${WHATSAPP}${text ? '?text=' + encodeURIComponent(text) : ''}`;
+
+    // ---- Liens WhatsApp ----
+    $$('[data-wa]').forEach(a => a.href = wa());
+
+    // ---- Notification ----
+    const toast = $('#toast');
+    let toastTimer;
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.style.opacity = '1';
+      toast.style.transform = 'translate(-50%, 0)';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translate(-50%, 1rem)';
+      }, 2200);
+    }
+
+    // ---- Panier ----
+    let cart = [];
+    try { cart = JSON.parse(localStorage.getItem('chrono_cart_template') || '[]'); } catch (e) { cart = []; }
+
+    function saveCart() { try { localStorage.setItem('chrono_cart_template', JSON.stringify(cart)); } catch (e) { } }
+
+    function renderCart() {
+      const count = cart.reduce((s, i) => s + i.qty, 0);
+      const total = cart.reduce((s, i) => s + i.qty * i.price, 0);
+      $$('.cart-count').forEach(c => c.textContent = count);
+      $('#cartTotal').textContent = fmt(total);
+      $('#cartItems').innerHTML = cart.length
+        ? cart.map((i, k) => `<div class="flex items-center gap-3">
+            <div class="flex-1 text-sm"><b>${esc(i.name)}</b><div class="text-black/60">${fmt(i.price)}</div></div>
+            <div class="flex items-center gap-2">
+              <button data-q="-1" data-k="${k}" class="h-7 w-7 rounded-full border" aria-label="Retirer un">−</button>
+              <span class="w-4 text-center text-sm">${i.qty}</span>
+              <button data-q="1" data-k="${k}" class="h-7 w-7 rounded-full border" aria-label="Ajouter un">+</button>
+            </div></div>`).join('')
+        : '<p class="text-sm text-black/60">Votre panier est vide. Ajoutez une montre pour commencer.</p>';
+      const msg = cart.length
+        ? 'Bonjour, je souhaite commander :\n' + cart.map(i => `- ${i.qty} × ${i.name} (${fmt(i.price * i.qty)})`).join('\n') + `\nTotal : ${fmt(total)}\nNom : \nAdresse de livraison : `
+        : 'Bonjour, je souhaite des informations sur vos montres.';
+      $('#orderBtn').href = wa(msg);
+      const pay = $('#payBtn');
+      pay.setAttribute('aria-disabled', String(!cart.length));
+      pay.classList.toggle('pointer-events-none', !cart.length); pay.classList.toggle('opacity-40', !cart.length);
+    }
+
+    function addToCart(name, price) {
+      const it = cart.find(i => i.name === name);
+      it ? it.qty++ : cart.push({ name, price: Number(price), qty: 1 });
+      saveCart(); renderCart();
+      showToast(name + ' ajouté au panier');
+    }
+
+    function openCart(open) {
+      $('#drawer').classList.toggle('translate-x-full', !open);
+      $('#overlay').classList.toggle('hidden', !open);
+    }
+
+    document.addEventListener('click', e => {
+      const add = e.target.closest('[data-add]');
+      if (add) return addToCart(add.dataset.name, add.dataset.price);
+      if (e.target.closest('.open-cart')) return openCart(true);
+      const q = e.target.closest('[data-q]');
+      if (q) {
+        const it = cart[+q.dataset.k];
+        it.qty += +q.dataset.q;
+        if (it.qty <= 0) cart.splice(+q.dataset.k, 1);
+        saveCart(); renderCart();
+      }
+    });
+    $('#closeCart').addEventListener('click', () => openCart(false));
+    $('#overlay').addEventListener('click', () => openCart(false));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') openCart(false); });
+    renderCart();
+    if (/[?&]cart=1/.test(location.search)) openCart(true); // venant de produit.html
+
+    // ---- Menu mobile ----
+    const menuBtn = $('#menuBtn'), mobileMenu = $('#mobileMenu');
+    menuBtn.addEventListener('click', () => {
+      const open = mobileMenu.classList.toggle('hidden') === false;
+      menuBtn.setAttribute('aria-expanded', open);
+    });
+    $$('.nav-mobile').forEach(a => a.addEventListener('click', () => mobileMenu.classList.add('hidden')));
+
+    // ---- Filtres de la boutique + recherche ----
+    const cards = $$('.product-card');
+    let currentFilter = 'Tous', currentQuery = '';
+
+    function applyFilters() {
+      let shown = 0;
+      cards.forEach(card => {
+        const okCat = card.dataset.cat.split(' ').includes(currentFilter);
+        const okQ = !currentQuery || card.dataset.name.toLowerCase().includes(currentQuery);
+        card.style.display = okCat && okQ ? '' : 'none';
+        if (okCat && okQ) shown++;
+      });
+      $('#noResult').classList.toggle('hidden', shown > 0);
+    }
+
+    function setFilter(f) {
+      currentFilter = f;
+      $$('.filter-btn').forEach(b => {
+        const active = b.dataset.filter === f;
+        b.className = 'filter-btn border-b pb-1 text-[14px] transition ' +
+          (active ? 'border-black text-black' : 'border-transparent text-black/45 hover:text-black');
+      });
+      applyFilters();
+    }
+
+    $$('.filter-btn').forEach(b => b.addEventListener('click', () => setFilter(b.dataset.filter)));
+    $$('[data-filter-link]').forEach(a => a.addEventListener('click', () => setFilter(a.dataset.filterLink)));
+
+    const searchBar = $('#searchBar'), searchInput = $('#searchInput');
+    $('#searchBtn').addEventListener('click', () => {
+      searchBar.classList.toggle('hidden');
+      if (!searchBar.classList.contains('hidden')) searchInput.focus();
+    });
+    searchInput.addEventListener('input', () => { currentQuery = searchInput.value.trim().toLowerCase(); applyFilters(); });
+    searchInput.addEventListener('keydown', e => { if (e.key === 'Enter') $('#boutique').scrollIntoView({ behavior: 'smooth' }); });
+  </script>
+
+
+  <!-- ==================== ANIMATIONS (GSAP + Lenis) ====================
+       Désactivées si le visiteur a demandé « réduire les animations ». -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+  <script>
+    (() => {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches || !window.gsap || !window.Lenis) return;
+      gsap.registerPlugin(ScrollTrigger);
+
+      // Défilement fluide, branché sur GSAP
+      const lenis = new Lenis();
+      lenis.on('scroll', ScrollTrigger.update);
+      gsap.ticker.add(t => lenis.raf(t * 1000));
+      gsap.ticker.lagSmoothing(0);
+      document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
+        const el = a.getAttribute('href').length > 1 && document.querySelector(a.getAttribute('href'));
+        if (el) { e.preventDefault(); lenis.scrollTo(el); }
+      }));
+
+      // Marques : le titre apparaît mot par mot, puis le texte, puis les rangées (comme dans le prompt 21st.dev)
+      const once = { trigger: '#marques', start: 'top 75%', once: true };
+      gsap.from('#marquesTitle .tw', { opacity: 0, filter: 'blur(6px)', y: 12, duration: .4, stagger: .08, ease: 'power1.inOut', scrollTrigger: once });
+      gsap.from('#marques .tp', { opacity: 0, duration: .5, delay: .5, scrollTrigger: once });
+      gsap.from('#brandsTrack', { opacity: 0, y: 20, duration: .6, delay: .65, scrollTrigger: once });
+
+      // Texte qui se révèle mot par mot
+      const m = document.getElementById('manifesto');
+      m.innerHTML = m.textContent.trim().split(/\s+/).map(w => `<span class="mw" style="opacity:.18">${w}</span>`).join(' ');
+      gsap.to('#manifesto .mw', {
+        opacity: 1, stagger: .1, ease: 'none',
+        scrollTrigger: { trigger: m, start: 'top 80%', end: 'bottom 45%', scrub: true }
+      });
+    })();
+  </script>
+
+
+  <script>
+    // Duplique les tuiles une fois pour que les boucles CSS soient sans coupure
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.querySelectorAll('.mcol').forEach(c => [...c.children].forEach(x => {
+        const k = x.cloneNode(true); k.setAttribute('aria-hidden', 'true'); c.appendChild(k);
+      }));
+    }
+  </script>
+</body>
+
+</html>

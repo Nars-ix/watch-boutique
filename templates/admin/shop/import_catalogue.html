@@ -1,0 +1,238 @@
+{% extends "admin/base.html" %}
+{% load static shop_extras %}
+
+{% block title %}Importer un catalogue | {{ shop_settings.shop_name }}{% endblock %}
+
+{% block breadcrumbs %}
+<nav class="admin-breadcrumbs" aria-label="Fil d'Ariane">
+    <a href="{% url 'admin:index' %}">Tableau de bord</a>
+    <span>/</span>
+    <span style="color:var(--ink);font-weight:600;">Importer un catalogue</span>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div style="max-width:1080px;display:flex;flex-direction:column;gap:32px;">
+
+    <!-- En-tête -->
+    <div>
+        <h1 class="serif" style="font-size:36px;margin:0;">Importer un catalogue</h1>
+        <p style="color:var(--muted);font-size:15px;margin-top:4px;">
+            Ajoutez ou mettez à jour plusieurs montres d'un coup, avec leurs déclinaisons de couleurs et leurs photos.
+        </p>
+    </div>
+
+    <!-- Les 3 étapes comme dans reference/admin.html -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:18px;">
+        
+        <!-- Étape 1 -->
+        <div style="background:#fff;border-radius:20px;padding:24px;border:1px solid var(--line);box-shadow:0 1px 3px rgba(0,0,0,0.02);display:flex;flex-direction:column;justify-content:space-between;">
+            <div>
+                <div style="width:36px;height:36px;border-radius:99px;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:600;font-size:14px;margin-bottom:14px;">1</div>
+                <h3 class="serif" style="font-size:22px;margin:0 0 6px;">Remplir le modèle</h3>
+                <p style="color:var(--muted);font-size:13.5px;margin:0 0 16px;line-height:1.5;">
+                    Un tableau CSV avec une ligne par couleur. Éditez-le avec Excel, LibreOffice ou Google Sheets.
+                </p>
+            </div>
+            <a href="{% static 'catalogue-modele.csv' %}" download class="btn btn-ghost" style="height:38px;font-size:13px;width:fit-content;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                <span>Télécharger le modèle CSV</span>
+            </a>
+        </div>
+
+        <!-- Étape 2 -->
+        <div style="background:#fff;border-radius:20px;padding:24px;border:1px solid var(--line);box-shadow:0 1px 3px rgba(0,0,0,0.02);display:flex;flex-direction:column;justify-content:space-between;">
+            <div>
+                <div style="width:36px;height:36px;border-radius:99px;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:600;font-size:14px;margin-bottom:14px;">2</div>
+                <h3 class="serif" style="font-size:22px;margin:0 0 6px;">Préparer le dossier ZIP</h3>
+                <p style="color:var(--muted);font-size:13.5px;margin:0 0 16px;line-height:1.5;">
+                    Placez votre fichier <code>catalogue.csv</code> et un dossier <code>photos/</code> contenant vos photos dans une archive compressée <b>.zip</b>.
+                </p>
+            </div>
+            <span style="font-size:12.5px;color:var(--muted);">PNG fond transparent ou JPG &middot; 2 Mo max</span>
+        </div>
+
+        <!-- Étape 3 -->
+        <div style="background:#fff;border-radius:20px;padding:24px;border:1px solid var(--line);box-shadow:0 1px 3px rgba(0,0,0,0.02);display:flex;flex-direction:column;justify-content:space-between;">
+            <div>
+                <div style="width:36px;height:36px;border-radius:99px;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:600;font-size:14px;margin-bottom:14px;">3</div>
+                <h3 class="serif" style="font-size:22px;margin:0 0 6px;">Déposer l'archive ZIP</h3>
+                <p style="color:var(--muted);font-size:13.5px;margin:0 0 16px;line-height:1.5;">
+                    Le système vérifie tout avant d'enregistrer. Rien n'est ajouté s'il y a la moindre erreur.
+                </p>
+            </div>
+            <span style="font-size:12.5px;color:#137333;font-weight:500;">Contrôle strict et sans doublons</span>
+        </div>
+
+    </div>
+
+    <!-- Rapport d'erreurs éventuel -->
+    {% if errors %}
+    <div style="background:#FBEDEB;border:1px solid rgba(197,34,31,0.25);border-radius:20px;padding:24px;">
+        <div style="display:flex;align-items:center;gap:10px;color:#8A1F18;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <h3 class="serif" style="font-size:24px;margin:0;">Quelques lignes sont à corriger</h3>
+        </div>
+        <p style="font-size:14px;color:#8A1F18;margin:8px 0 16px;">
+            L'importation est suspendue. Aucune montre n'a été enregistrée à moitié.
+        </p>
+        <ul style="list-style:none;margin:0;padding:0;display:grid;gap:8px;">
+            {% for err in errors %}
+            <li style="background:#fff;border-radius:12px;padding:10px 14px;font-size:13.5px;color:#8A1F18;border:1px solid rgba(197,34,31,0.15);display:flex;gap:8px;">
+                <span>&bull;</span>
+                <span>{{ err }}</span>
+            </li>
+            {% endfor %}
+        </ul>
+        <p style="font-size:12.5px;color:#8A1F18;opacity:0.8;margin:16px 0 0;">
+            Corrigez les erreurs indiquées dans votre tableau CSV puis déposez à nouveau votre archive ZIP.
+        </p>
+    </div>
+    {% endif %}
+
+    <!-- Aperçu de validation avant confirmation -->
+    {% if preview %}
+    <div style="background:#fff;border-radius:20px;padding:26px;border:1px solid var(--line);box-shadow:0 1px 4px rgba(0,0,0,0.02);">
+        <div style="display:flex;align-items:center;gap:10px;color:#137333;margin-bottom:14px;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+            <h3 class="serif" style="font-size:24px;margin:0;">Le fichier est valide</h3>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
+            <div style="background:var(--paper);border-radius:14px;padding:12px 18px;">
+                <b class="serif" style="font-size:28px;display:block;line-height:1;">{{ preview.total_watches }}</b>
+                <span style="font-size:12.5px;color:var(--muted);">montres lues</span>
+            </div>
+            <div style="background:var(--paper);border-radius:14px;padding:12px 18px;">
+                <b class="serif" style="font-size:28px;display:block;line-height:1;">{{ preview.total_colors }}</b>
+                <span style="font-size:12.5px;color:var(--muted);">couleurs</span>
+            </div>
+            <div style="background:var(--paper);border-radius:14px;padding:12px 18px;">
+                <b class="serif" style="font-size:28px;display:block;line-height:1;color:#137333;">{{ preview.new_watches }}</b>
+                <span style="font-size:12.5px;color:#137333;">nouvelles</span>
+            </div>
+            <div style="background:var(--paper);border-radius:14px;padding:12px 18px;">
+                <b class="serif" style="font-size:28px;display:block;line-height:1;color:#8A6D3B;">{{ preview.updated_watches }}</b>
+                <span style="font-size:12.5px;color:#8A6D3B;">mises à jour</span>
+            </div>
+        </div>
+
+        <p style="font-size:13.5px;color:var(--muted);margin-bottom:16px;">
+            Vérifiez l'aperçu ci-dessous puis cliquez sur « Confirmer et importer » pour enregistrer dans la base.
+        </p>
+
+        <div style="max-height:360px;overflow-y:auto;border:1px solid var(--line);border-radius:14px;margin-bottom:24px;">
+            <table style="width:100%;border-collapse:collapse;font-size:13px;">
+                <thead>
+                    <tr style="background:#FAF9F5;">
+                        <th>Modèle</th>
+                        <th>Prix</th>
+                        <th>Catégorie</th>
+                        <th>Disponible</th>
+                        <th>Nouveauté</th>
+                        <th>Couleurs</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for w in preview.watches %}
+                    <tr>
+                        <td style="font-weight:600;">{{ w.nom }}</td>
+                        <td>{{ w.prix|fcfa }}</td>
+                        <td>{{ w.categorie }}</td>
+                        <td>
+                            {% if w.disponible %}
+                                <span class="badge badge-ok">Oui</span>
+                            {% else %}
+                                <span class="badge badge-off">Non</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if w.nouveaute %}
+                                <span class="badge badge-info">Oui</span>
+                            {% else %}
+                                <span style="color:var(--muted);">Non</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                                {% for c in w.colors %}
+                                    <span style="display:inline-flex;align-items:center;gap:4px;background:#FAF9F5;padding:2px 8px;border-radius:99px;border:1px solid var(--line);font-size:12px;">
+                                        <i style="width:10px;height:10px;border-radius:99px;background:{{ c.hex_color }};display:inline-block;"></i>
+                                        {{ c.name }}
+                                    </span>
+                                {% endfor %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <form method="post" style="display:flex;gap:12px;align-items:center;">
+            {% csrf_token %}
+            <input type="hidden" name="confirm_import" value="1" />
+            <button type="submit" class="btn btn-primary" style="height:46px;padding:0 24px;font-size:14.5px;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                <span>Confirmer et importer le catalogue</span>
+            </button>
+            <a href="{% url 'admin:shop_catalog_import' %}" class="btn btn-ghost" style="height:46px;padding:0 20px;">
+                Annuler
+            </a>
+        </form>
+    </div>
+
+    {% else %}
+
+    <!-- Zone de dépôt du fichier ZIP -->
+    <div style="background:#fff;border-radius:24px;border:1px solid var(--line);padding:32px;box-shadow:0 1px 4px rgba(0,0,0,0.02);">
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <label for="id_zip_file" style="display:grid;place-items:center;text-align:center;border:2px dashed rgba(0,0,0,0.18);border-radius:20px;padding:48px 24px;cursor:pointer;background:#FAF9F5;transition:all .2s;" ondragover="this.style.borderColor='var(--ink)';this.style.background='#F5F4F0';" ondragleave="this.style.borderColor='rgba(0,0,0,0.18)';this.style.background='#FAF9F5';">
+                <input type="file" id="id_zip_file" name="zip_file" accept=".zip" required style="display:none;" onchange="document.getElementById('fileNameTxt').textContent = this.files[0] ? this.files[0].name : ''; document.getElementById('submitBtn').disabled = false; document.getElementById('submitBtn').style.opacity = '1';" />
+                
+                <div style="width:56px;height:56px;border-radius:99px;background:rgba(201,169,106,0.18);display:grid;place-items:center;color:#8A6D3B;margin-bottom:14px;">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                </div>
+
+                <div class="serif" style="font-size:24px;color:var(--ink);">
+                    Cliquez pour choisir votre archive ZIP
+                </div>
+                <p style="color:var(--muted);font-size:14px;margin-top:6px;">
+                    ou glissez-déposez votre fichier .zip directement ici
+                </p>
+
+                <div id="fileNameTxt" style="margin-top:12px;font-weight:600;font-size:14px;color:var(--gold);"></div>
+            </label>
+
+            <div style="margin-top:20px;display:flex;justify-content:flex-end;">
+                <button type="submit" id="submitBtn" class="btn btn-primary" style="height:46px;padding:0 26px;opacity:0.8;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+                    <span>Examiner et valider l'archive</span>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Instructions format CSV -->
+    <div style="background:#FAF9F5;border-radius:20px;padding:24px;border:1px solid var(--line);">
+        <h3 class="serif" style="font-size:20px;margin:0 0 8px;color:var(--ink);">Format attendu pour le fichier CSV</h3>
+        <p style="font-size:13.5px;color:var(--muted);line-height:1.6;margin:0 0 12px;">
+            Le fichier <code>catalogue.csv</code> doit être encodé en <b>UTF-8</b> avec des points-virgules (<b>;</b>) comme séparateur.<br>
+            Les 9 colonnes obligatoires dans l'ordre sont :<br>
+            <code style="background:#fff;padding:3px 8px;border-radius:6px;border:1px solid var(--line);display:inline-block;margin-top:4px;font-size:12.5px;">nom;prix;categorie;description;nouveaute;disponible;couleur;code_couleur;photo</code>
+        </p>
+        <ul style="font-size:13px;color:var(--muted);line-height:1.7;padding-left:18px;margin:0;">
+            <li><b>Une ligne par déclinaison couleur</b> : les lignes ayant le même <code>nom</code> forment une seule montre avec plusieurs couleurs.</li>
+            <li><code>categorie</code> : <b>Homme</b>, <b>Femme</b> ou <b>Mixte</b>.</li>
+            <li><code>nouveaute</code> & <code>disponible</code> : <b>oui</b> ou <b>non</b>.</li>
+            <li><code>code_couleur</code> : code hexadécimal commençant par # (ex. <code>#1A1A1A</code>).</li>
+            <li><code>photo</code> : nom du fichier image correspondant placé dans le sous-dossier <code>photos/</code> (ex. <code>royal-noir.png</code>).</li>
+        </ul>
+    </div>
+
+    {% endif %}
+
+</div>
+{% endblock %}

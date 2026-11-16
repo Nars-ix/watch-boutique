@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Retours et Remboursements — {{ shop_settings.shop_name }}{% endblock %}
+
+{% block navbar %}
+  {% include "components/navbar.html" with nav_variant="light" %}
+{% endblock %}
+
+{% block content %}
+<main class="mx-auto max-w-[800px] px-6 py-16 md:py-24">
+  <div class="mb-8 rounded-lg bg-amber-50 p-4 border border-amber-200 text-[13px] text-amber-800">
+    <b>Note légale :</b> Ce document constitue un modèle provisoire, à faire valider par le client / responsable légal de {{ shop_settings.shop_name }}.
+  </div>
+
+  <h1 class="serif text-[36px] md:text-[48px] text-ink font-normal">Retours et Remboursements</h1>
+  <p class="mt-2 text-[14px] text-black/50">Dernière mise à jour : 2026</p>
+
+  <div class="mt-10 space-y-8 text-[15px] leading-[1.8] text-black/75">
+    <section>
+      <h2 class="serif text-[22px] text-ink font-semibold">1. Vérification à la réception</h2>
+      <p class="mt-2">
+        Nous vous invitons à inspecter attentivement l'état de votre montre en présence du livreur. Si le modèle ne correspond pas à votre commande ou présente un défaut visible, vous pouvez refuser le colis ou le signaler immédiatement à notre équipe.
+      </p>
+    </section>
+
+    <section>
+      <h2 class="serif text-[22px] text-ink font-semibold">2. Délai de retour</h2>
+      <p class="mt-2">
+        Vous disposez d'un délai de 48 heures suivant la réception pour nous notifier toute anomalie ou demande d'échange. L'article doit être restitué dans son état d'origine, neuf, complet et dans son emballage avec les films de protection intacts.
+      </p>
+    </section>
+
+    <section>
+      <h2 class="serif text-[22px] text-ink font-semibold">3. Modalités de remboursement</h2>
+      <p class="mt-2">
+        En cas de retour validé par notre équipe après inspection du produit, le remboursement sera effectué selon le mode de règlement initial :
+      </p>
+      <ul class="list-disc pl-5 mt-2 space-y-1">
+        <li>Pour un paiement en ligne : recrédité directement sur votre compte Mobile Money ou carte bancaire sous 3 à 5 jours ouvrés.</li>
+        <li>Pour un paiement à la livraison : remboursement en espèces ou virement direct Mobile Money convenu avec notre service client.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2 class="serif text-[22px] text-ink font-semibold">4. Contact support</h2>
+      <p class="mt-2">
+        Pour toute question relative à un retour, contactez notre équipe sur WhatsApp au {{ shop_settings.formatted_whatsapp }} ou par e-mail à {{ shop_settings.contact_email }}.
+      </p>
+    </section>
+  </div>
+</main>
+{% endblock %}

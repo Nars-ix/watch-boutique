@@ -1,0 +1,113 @@
+{% load shop_extras %}
+
+{% if card_variant == 'nouveaute' %}
+  <!-- Variante Nouveautés (panneau dégradé doux, texte centré, bordure droite sans arrondi) -->
+  <article data-available="{{ watch.is_available|yesno:'true,false' }}" class="group relative w-[78%] shrink-0 snap-start sm:w-auto rounded-none">
+    <div class="relative aspect-[4/5] overflow-hidden rounded-none" style="background: linear-gradient(180deg, #DCE3EA, #EEF1F4);">
+      
+      {% if not watch.is_available %}
+        <span class="absolute left-4 top-4 z-10 bg-white px-3 py-1.5 text-[12px] font-medium text-black rounded-none shadow-sm">Indisponible</span>
+      {% else %}
+        <span class="absolute right-4 top-4 z-10 bg-white/80 px-3 py-1.5 text-[12px] font-medium backdrop-blur-sm text-ink rounded-none">
+          {{ watch.gender }}
+        </span>
+      {% endif %}
+
+      <div class="absolute inset-0 grid place-items-center p-8 pt-14">
+        {% if watch.image %}
+          <img src="{{ watch.image.url }}" alt="{{ watch.name }}" width="300" height="420" loading="lazy" class="max-h-full w-auto object-contain transition-transform duration-700 group-hover:scale-105 {% if not watch.is_available %}opacity-50 grayscale{% endif %}" />
+        {% else %}
+          <!-- Bloc neutre élégant sans arrondi -->
+          <div class="grid h-32 w-32 place-items-center rounded-none bg-white/50 text-black/30 border border-black/5">
+            <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <polyline points="12 7 12 12 15 15" />
+            </svg>
+          </div>
+        {% endif %}
+      </div>
+
+      {% if watch.is_available %}
+        <button type="button" data-add data-name="{{ watch.name }}" data-price="{{ watch.price }}" data-slug="{{ watch.slug }}" aria-label="Ajouter {{ watch.name }} au panier" title="Ajouter au panier" class="add-btn absolute bottom-3 right-3 z-20 rounded-full shadow-md">
+          <span class="add-label">Ajouter</span>
+          <span class="add-ico">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+              <path d="M3 6h18" />
+              <path d="M16 10a4 4 0 0 1-8 0" />
+            </svg>
+          </span>
+        </button>
+      {% endif %}
+    </div>
+
+    <div class="mt-5 text-center">
+      <h3 class="serif text-[24px] {% if not watch.is_available %}text-black/45{% endif %}">
+        <a href="{% url 'product' watch.slug %}" class="after:absolute after:inset-0 after:content-[''] hover:text-gold transition">
+          {{ watch.name }}
+        </a>
+      </h3>
+      {% if watch.description %}
+        <p class="mx-auto mt-1 max-w-[30ch] text-[14px] leading-[1.6] text-black/60">{{ watch.description }}</p>
+      {% endif %}
+      <p class="mt-2 text-[16px] font-medium {% if not watch.is_available %}text-black/45{% endif %}">
+        {{ watch.price|fcfa }}
+      </p>
+    </div>
+  </article>
+
+{% else %}
+  <!-- Variante Boutique / Grille (cartes sans aucun arrondi) -->
+  <article class="product-card group relative rounded-none" data-cat="Tous {{ watch.gender }}" data-name="{{ watch.name }}" data-available="{{ watch.is_available|yesno:'true,false' }}">
+    <div class="relative aspect-[4/5] overflow-hidden bg-[#F1F0EC] rounded-none">
+      
+      {% if not watch.is_available %}
+        <span class="absolute left-3 top-3 z-10 bg-white/90 px-2.5 py-1 text-[12px] font-medium text-black rounded-none shadow-sm">Indisponible</span>
+      {% else %}
+        <span class="absolute left-3 top-3 z-10 bg-white/80 px-2.5 py-1 text-[12px] font-medium backdrop-blur-sm text-ink rounded-none">{{ watch.gender }}</span>
+        {% if watch.is_new %}
+          <span class="absolute right-3 top-3 z-10 bg-gold/90 px-2.5 py-1 text-[11px] font-semibold text-black rounded-none">Nouveau</span>
+        {% endif %}
+      {% endif %}
+
+      <div class="absolute inset-0 grid place-items-center p-6 pt-12">
+        {% if watch.image %}
+          <img src="{{ watch.image.url }}" alt="{{ watch.name }}" width="300" height="420" loading="lazy" class="max-h-full w-auto object-contain transition-transform duration-700 group-hover:scale-105 {% if not watch.is_available %}opacity-50 grayscale{% endif %}" />
+        {% else %}
+          <!-- Bloc neutre élégant sans arrondi -->
+          <div class="grid h-28 w-28 place-items-center rounded-none bg-black/[0.04] text-black/25 border border-black/5">
+            <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <polyline points="12 7 12 12 15 15" />
+            </svg>
+          </div>
+        {% endif %}
+      </div>
+
+      {% if watch.is_available %}
+        <button type="button" data-add data-name="{{ watch.name }}" data-price="{{ watch.price }}" data-slug="{{ watch.slug }}" aria-label="Ajouter {{ watch.name }} au panier" title="Ajouter au panier" class="add-btn absolute bottom-3 right-3 z-20 rounded-full shadow-md">
+          <span class="add-label">Ajouter</span>
+          <span class="add-ico">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+              <path d="M3 6h18" />
+              <path d="M16 10a4 4 0 0 1-8 0" />
+            </svg>
+          </span>
+        </button>
+      {% endif %}
+    </div>
+
+    <div class="mt-3 flex items-baseline justify-between gap-3">
+      <h3 class="serif text-[18px] leading-tight md:text-[20px] {% if not watch.is_available %}text-black/45{% endif %}">
+        <a href="{% url 'product' watch.slug %}" class="after:absolute after:inset-0 after:content-[''] hover:text-gold transition">
+          {{ watch.name }}
+        </a>
+      </h3>
+      <p class="shrink-0 text-[14px] font-medium {% if not watch.is_available %}text-black/45{% endif %}">
+        {{ watch.price|fcfa }}
+      </p>
+    </div>
+    <p class="mt-0.5 text-[13px] text-black/50">Montre {{ watch.gender|lower }}</p>
+  </article>
+{% endif %}

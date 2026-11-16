@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Montre — Chrono Bénin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600&family=Newsreader:opsz,wght@6..72,300;6..72,400;6..72,500&display=swap"
+    rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Hanken Grotesk"', 'system-ui', 'sans-serif'],
+            serif: ['"Newsreader"', 'Georgia', 'serif'],
+          },
+          colors: {
+            ink: '#1A1A1A',
+            gold: '#C9A96A',
+          }
+        }
+      }
+    }
+  </script>
+<style>
+  html { scroll-behavior: smooth; }
+  body { background: #F1F0EC; color: #1A1A1A; -webkit-font-smoothing: antialiased; }
+  :focus-visible { outline: 2px solid #C9A96A; outline-offset: 3px; }
+  #mainImg { transition: opacity .25s ease; }
+  /* Vignettes = la même montre dans une autre couleur (une photo par couleur). Photo manquante : la photo principale en pâle + la pastille de couleur */
+  .thumb { position: relative; width: 76px; height: 76px; border-radius: 18px; background: #F4F4F5; overflow: hidden; flex-shrink: 0; transition: transform .2s; }
+  @media (min-width: 1024px) { .thumb { width: 92px; height: 92px; } }
+  .thumb img { width: 100%; height: 100%; object-fit: contain; padding: 8px; }
+  .thumb img.missing { opacity: .3; filter: grayscale(1); }
+  .thumb i { position: absolute; right: 8px; bottom: 8px; width: 12px; height: 12px; border-radius: 9999px; box-shadow: 0 0 0 2px #fff; }
+  .thumb[aria-pressed="true"] { outline: 2px solid #1A1A1A; outline-offset: 3px; }
+  .thumb:active { transform: scale(.95); }
+  .acc { border-top: 1px solid #ECECEE; }
+  .acc summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; padding: 16px 2px; font-weight: 600; font-size: 15px; }
+  .acc summary::-webkit-details-marker { display: none; }
+  .acc .caret { transition: transform .3s; }
+  .acc[open] .caret { transform: rotate(180deg); }
+</style>
+</head>
+<body class="font-sans antialiased">
+
+  <!-- ==================== BARRE DE NAVIGATION ====================
+       Même barre que l'accueil (logo, liens, recherche, chariot, WhatsApp), en version claire : texte sombre, aucun fond.
+       Les liens ramènent à index.html. « Boutique » est le lien actif. -->
+  <header class="relative z-50">
+    <div class="relative mx-auto flex h-[84px] max-w-[1440px] items-center justify-between px-6 md:px-8">
+
+      <a href="index.html" class="flex items-center gap-2.5" aria-label="Chrono Bénin — accueil">
+        <!-- 📷 LOGO À METTRE ICI : ./images/logo-chrono-benin.svg (sinon le .png est essayé automatiquement).
+             Tant qu'il n'y a pas de logo, un cadre pointillé « LOGO ICI » s'affiche à cette place.
+             La classe « brightness-0 » rend le logo blanc sur le fond sombre.
+             Si ton logo est déjà clair ou en couleur, SUPPRIME ces deux classes. -->
+        <img src="photos\logo_horloge.svg" alt="Chrono Bénin" class="h-10 w-auto brightness-0"
+          data-slot="LOGO ICI" data-ph="220x56"
+          onerror="if(!this.dataset.tried){this.dataset.tried=1;this.src='./images/logo-chrono-benin.png'}else{slotFallback(this,'logo-chrono-benin.svg ou .png')}" />
+      </a>
+
+      <nav class="absolute left-1/2 hidden -translate-x-1/2 items-center gap-9 md:flex"
+        aria-label="Navigation principale">
+        <a href="index.html" class="text-[14px] font-medium text-black/55 transition hover:text-black">Accueil</a>
+        <a href="boutique.html" class="text-[14px] font-medium text-[#1A1A1A]" aria-current="page">Boutique</a>
+        <a href="index.html#atouts" class="text-[14px] font-medium text-black/55 transition hover:text-black">Nos atouts</a>
+        <a href="index.html#contact" class="text-[14px] font-medium text-black/55 transition hover:text-black">Contact</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <a href="boutique.html" aria-label="Rechercher"
+          class="grid h-10 w-10 place-items-center rounded-full text-[#1A1A1A] transition hover:bg-black/5">
+          <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+        </a>
+
+        <!-- Panier : icône de chariot de supermarché -->
+        <button
+          class="open-cart relative grid h-10 w-10 place-items-center rounded-full text-[#1A1A1A] transition hover:bg-black/5"
+          aria-label="Ouvrir le panier">
+          <svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="8" cy="21" r="1" />
+            <circle cx="19" cy="21" r="1" />
+            <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
+          </svg>
+          <span
+            class="cart-count absolute -right-0.5 -top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-gold px-1 text-[11px] font-semibold text-black">0</span>
+        </button>
+
+        <a data-wa href="#" target="_blank" rel="noopener"
+          class="hidden h-10 items-center rounded-full bg-black/[0.06] px-5 text-[13.5px] font-medium text-[#1A1A1A] transition hover:bg-black/10 md:inline-flex">Commander
+          sur WhatsApp</a>
+
+        <button id="menuBtn" aria-label="Menu" aria-expanded="false"
+          class="grid h-10 w-10 place-items-center rounded-full text-[#1A1A1A] transition hover:bg-black/5 md:hidden">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" x2="20" y1="12" y2="12" />
+            <line x1="4" x2="20" y1="6" y2="6" />
+            <line x1="4" x2="20" y1="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Barre de recherche (s'ouvre avec la loupe) -->
+    
+    <!-- Menu mobile (ce panneau a un fond, la barre du haut non) -->
+    <div id="mobileMenu" class="mx-4 mt-2 hidden rounded-2xl bg-black/85 px-6 py-6 backdrop-blur md:hidden">
+      <div class="flex flex-col gap-4 text-white">
+        <a href="index.html" class="nav-mobile">Accueil</a>
+        <a href="boutique.html" class="nav-mobile text-white/70">Boutique</a>
+        <a href="index.html#atouts" class="nav-mobile text-white/70">Nos atouts</a>
+        <a href="index.html#contact" class="nav-mobile text-white/70">Contact</a>
+        <a data-wa href="#" target="_blank" rel="noopener"
+          class="mt-2 inline-flex h-11 items-center justify-center rounded-full bg-white px-6 text-sm font-medium text-black">Commander
+          sur WhatsApp</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-[1280px] px-4 pb-20 pt-2 md:px-8">
+
+    <!-- Fil d'Ariane -->
+    <nav aria-label="Fil d'Ariane" class="px-1 pb-4 pt-2 text-[13px] text-black/50">
+      <a href="index.html" class="transition hover:text-black">Accueil</a> <span aria-hidden="true">/</span>
+      <a href="boutique.html" class="transition hover:text-black">Boutique</a> <span aria-hidden="true">/</span>
+      <span id="crumb" class="text-black"></span>
+    </nav>
+
+    <!-- Carte produit (design de la maquette « Curren Luxury » : grande carte blanche arrondie, panneau de photo gris clair, vignettes de couleur, gros bouton noir).
+         Mobile : une colonne. Bureau : deux colonnes (photos à gauche, détails à droite). -->
+    <article class="rounded-[32px] bg-white p-5 shadow-[0_40px_80px_-50px_rgba(0,0,0,.35)] md:p-8 lg:grid lg:grid-cols-[1.05fr_1fr] lg:gap-14 lg:p-10">
+
+      <!-- Colonne photos -->
+      <div>
+        <div class="relative aspect-square overflow-hidden rounded-[24px] bg-[#F4F4F5] lg:aspect-[1/1.08]">
+          <span id="chip" class="absolute left-4 top-4 z-10 hidden rounded-full bg-white px-3.5 py-1.5 text-[13px] font-medium">Indisponible</span>
+          <div class="absolute inset-0 grid place-items-center p-8 lg:p-12">
+            <!-- 📷 PHOTO PRINCIPALE : la montre dans la couleur choisie (PNG fond transparent, vue de face, portrait).
+                 Fichiers : ./images/<modèle>-<couleur>.png, ex. nocturne-noir.png (couleurs : bleu, noir, acier, or). La 1re couleur utilise la photo principale du modèle. -->
+            <img id="mainImg" alt="" data-slot="PHOTO COULEUR" data-ph="600x650" class="max-h-full w-auto object-contain" />
+          </div>
+        </div>
+        <p class="mt-5 text-[14px] text-black/55">Couleur : <b id="colorName" class="font-semibold text-[#1A1A1A]"></b></p>
+        <!-- 📷 VIGNETTES : ce sont les photos de la MÊME montre dans ses autres couleurs (mêmes fichiers que la photo principale) -->
+        <div id="thumbs" class="mt-3 flex flex-wrap gap-3"></div>
+      </div>
+
+      <!-- Colonne détails -->
+      <div class="mt-8 lg:mt-0 lg:flex lg:flex-col lg:justify-center">
+        <p id="sub" class="text-[14px] text-black/55"></p>
+        <h1 id="name" class="serif mt-1 text-[40px] font-light leading-[1.02] tracking-[-0.03em] md:text-[56px]">Montre</h1>
+        <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
+          <p id="price" class="text-[28px] font-semibold tracking-tight"></p> <!-- PRIX : vient de la base de données -->
+          <p class="inline-flex items-center gap-2 text-[14px] text-black/55"><i id="dot" class="h-2 w-2 rounded-full bg-emerald-500"></i><span id="stockTxt">Disponible</span></p>
+        </div>
+        <p id="desc" class="mt-5 max-w-[46ch] text-[16px] leading-[1.75] text-black/60"></p> <!-- DESCRIPTION : vient de la base de données -->
+
+        <div class="mt-7">
+          <details class="acc" open>
+            <summary>Détails <svg class="caret" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg></summary>
+            <dl class="grid grid-cols-[auto_1fr] gap-x-8 gap-y-2 pb-4 text-[14px]">
+              <dt class="text-black/55">Catégorie</dt><dd id="dCat"></dd>
+              <dt class="text-black/55">Couleur choisie</dt><dd id="dColor"></dd>
+              <dt class="text-black/55">Disponibilité</dt><dd id="dStock"></dd>
+            </dl>
+          </details>
+          <details class="acc">
+            <summary>Livraison et commande <svg class="caret" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg></summary>
+            <p class="pb-4 text-[14px] leading-[1.7] text-black/60">Livraison à Cotonou et environs. Pas de compte à créer. Vous payez en ligne par Mobile Money ou carte bancaire, ou vous faites confirmer votre commande avec notre équipe sur WhatsApp.</p>
+          </details>
+        </div>
+
+        <div class="mt-4 flex gap-3">
+          <!-- Bouton principal : paiement en ligne. Ajoute la montre (couleur choisie) au panier puis ouvre la page de commande. -->
+          <button id="pay" type="button" class="flex h-14 flex-1 items-center justify-center gap-2.5 rounded-2xl bg-[#1A1A1A] text-[15px] font-medium text-white transition hover:bg-gold hover:text-[#1A1A1A] active:scale-[.98]">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/></svg>
+            <span id="payTxt">Payer maintenant</span>
+          </button>
+          <button id="add" data-add data-name="" data-price="" type="button" aria-label="Ajouter au panier" title="Ajouter au panier" class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-[#F4F4F5] transition hover:bg-gold active:scale-95">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          </button>
+        </div>
+        <!-- Option secondaire : WhatsApp -->
+        <p class="mt-4 text-center text-[13px] text-black/55">Mobile Money ou carte bancaire.
+          <a id="buy" href="#" target="_blank" rel="noopener" class="underline underline-offset-4 transition hover:text-black"><span id="buyTxt">Commander plutôt sur WhatsApp</span></a></p>
+      </div>
+    </article>
+
+    <!-- Autres modèles -->
+    <section class="mt-20 md:mt-24" aria-labelledby="othersTitle">
+      <h2 id="othersTitle" class="serif text-[32px] font-normal md:text-[40px]">Autres modèles</h2>
+      <div id="others" class="-mx-4 mt-8 flex snap-x gap-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-4 sm:gap-6 sm:overflow-visible sm:px-0"></div>
+    </section>
+  </main>
+
+  <!-- ==================== BOUTON PANIER FLOTTANT ==================== -->
+  <button
+    class="open-cart fixed bottom-5 right-5 z-40 flex items-center gap-2 rounded-full border border-white/10 bg-black py-3 pl-4 pr-5 text-sm font-medium text-white shadow-xl"
+    aria-label="Ouvrir le panier">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="8" cy="21" r="1" />
+      <circle cx="19" cy="21" r="1" />
+      <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
+    </svg>
+    Panier
+    <span
+      class="cart-count grid h-5 min-w-[20px] place-items-center rounded-full bg-gold px-1 text-xs font-semibold text-black">0</span>
+  </button>
+
+  
+  <!-- ==================== PANIER (tiroir) ==================== -->
+  <div id="overlay" class="fixed inset-0 z-[60] hidden bg-black/50"></div>
+  <aside id="drawer"
+    class="fixed right-0 top-0 z-[70] flex h-full w-full max-w-sm translate-x-full flex-col bg-white text-[#1A1A1A] transition-transform duration-300"
+    aria-label="Panier">
+    <div class="flex items-center justify-between border-b border-black/10 p-5">
+      <h2 class="serif text-[24px]">Mon panier</h2>
+      <button id="closeCart" class="text-3xl leading-none" aria-label="Fermer le panier">×</button>
+    </div>
+    <div id="cartItems" data-lenis-prevent class="flex-1 space-y-4 overflow-y-auto p-5"></div>
+    <div class="border-t border-black/10 p-5">
+      <div class="mb-4 flex justify-between font-semibold"><span>Total</span><span id="cartTotal">0 FCFA</span></div>
+      <a id="payBtn" href="commande.html" class="block rounded-full bg-black py-3.5 text-center font-semibold text-white transition hover:bg-gold hover:text-black">Payer en ligne</a>
+      <p class="mt-2 text-center text-xs text-black/50">Mobile Money (MTN, Moov, Celtiis) ou carte bancaire</p>
+      <a id="orderBtn" href="#" target="_blank" rel="noopener" class="mt-4 block text-center text-sm text-black/60 underline underline-offset-4 transition hover:text-black">Ou commander sur WhatsApp</a>
+    </div>
+  </aside>
+
+  <!-- ==================== NOTIFICATION ==================== -->
+  <div id="toast" role="status"
+    class="pointer-events-none fixed bottom-24 left-1/2 z-[100] -translate-x-1/2 translate-y-4 rounded-full bg-black px-5 py-2.5 text-[13px] text-white opacity-0 transition-all">
+  </div>
+
+  
+<script>
+function slotFallback(img, fileLabel) {
+      img.onerror = null;
+      const m = (img.dataset.ph || '300x420').split('x'), w = +m[0], h = +m[1];
+      const fs = Math.max(11, Math.round(Math.min(w, h) / 18));
+      const title = img.dataset.slot || 'PHOTO ICI';
+      const file = fileLabel || (img.getAttribute('src') || '').split('/').pop();
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' +
+        '<rect x="2" y="2" width="' + (w - 4) + '" height="' + (h - 4) + '" rx="14" fill="#808080" fill-opacity=".12" stroke="#808080" stroke-opacity=".8" stroke-width="2" stroke-dasharray="8 6"/>' +
+        '<text x="50%" y="' + (h / 2 - fs * 0.3) + '" text-anchor="middle" font-family="Arial,sans-serif" font-size="' + fs + '" font-weight="700" fill="#8a8a8a">' + title + '</text>' +
+        '<text x="50%" y="' + (h / 2 + fs * 1.1) + '" text-anchor="middle" font-family="Arial,sans-serif" font-size="' + Math.max(10, fs - 3) + '" fill="#8a8a8a">' + file + '</text></svg>';
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    // ⚙️ RÉGLAGE : numéro WhatsApp du vendeur, sans le « + » (ex. 22901234567)
+    const WHATSAPP = '2290140511967'; // à vérifier avec le client : ouvrir le lien et contrôler que la bonne discussion s'ouvre
+
+    const $ = (s, r = document) => r.querySelector(s);
+    const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+    const fmt = n => Number(n).toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g, ' ') + ' FCFA';
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const wa = text => `https://wa.me/${WHATSAPP}${text ? '?text=' + encodeURIComponent(text) : ''}`;
+
+    // ---- Liens WhatsApp ----
+    $$('[data-wa]').forEach(a => a.href = wa());
+
+    // ---- Notification ----
+    const toast = $('#toast');
+    let toastTimer;
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.style.opacity = '1';
+      toast.style.transform = 'translate(-50%, 0)';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translate(-50%, 1rem)';
+      }, 2200);
+    }
+
+    // ---- Panier ----
+    let cart = [];
+    try { cart = JSON.parse(localStorage.getItem('chrono_cart_template') || '[]'); } catch (e) { cart = []; }
+
+    function saveCart() { try { localStorage.setItem('chrono_cart_template', JSON.stringify(cart)); } catch (e) { } }
+
+    function renderCart() {
+      const count = cart.reduce((s, i) => s + i.qty, 0);
+      const total = cart.reduce((s, i) => s + i.qty * i.price, 0);
+      $$('.cart-count').forEach(c => c.textContent = count);
+      $('#cartTotal').textContent = fmt(total);
+      $('#cartItems').innerHTML = cart.length
+        ? cart.map((i, k) => `<div class="flex items-center gap-3">
+            <div class="flex-1 text-sm"><b>${esc(i.name)}</b><div class="text-black/60">${fmt(i.price)}</div></div>
+            <div class="flex items-center gap-2">
+              <button data-q="-1" data-k="${k}" class="h-7 w-7 rounded-full border" aria-label="Retirer un">−</button>
+              <span class="w-4 text-center text-sm">${i.qty}</span>
+              <button data-q="1" data-k="${k}" class="h-7 w-7 rounded-full border" aria-label="Ajouter un">+</button>
+            </div></div>`).join('')
+        : '<p class="text-sm text-black/60">Votre panier est vide. Ajoutez une montre pour commencer.</p>';
+      const msg = cart.length
+        ? 'Bonjour, je souhaite commander :\n' + cart.map(i => `- ${i.qty} × ${i.name} (${fmt(i.price * i.qty)})`).join('\n') + `\nTotal : ${fmt(total)}\nNom : \nAdresse de livraison : `
+        : 'Bonjour, je souhaite des informations sur vos montres.';
+      $('#orderBtn').href = wa(msg);
+      const pay = $('#payBtn');
+      pay.setAttribute('aria-disabled', String(!cart.length));
+      pay.classList.toggle('pointer-events-none', !cart.length); pay.classList.toggle('opacity-40', !cart.length);
+    }
+
+    function addToCart(name, price) {
+      const it = cart.find(i => i.name === name);
+      it ? it.qty++ : cart.push({ name, price: Number(price), qty: 1 });
+      saveCart(); renderCart();
+      showToast(name + ' ajouté au panier');
+    }
+
+    function openCart(open) {
+      $('#drawer').classList.toggle('translate-x-full', !open);
+      $('#overlay').classList.toggle('hidden', !open);
+    }
+
+    document.addEventListener('click', e => {
+      const add = e.target.closest('[data-add]');
+      if (add) return addToCart(add.dataset.name, add.dataset.price);
+      if (e.target.closest('.open-cart')) return openCart(true);
+      const q = e.target.closest('[data-q]');
+      if (q) {
+        const it = cart[+q.dataset.k];
+        it.qty += +q.dataset.q;
+        if (it.qty <= 0) cart.splice(+q.dataset.k, 1);
+        saveCart(); renderCart();
+      }
+    });
+    $('#closeCart').addEventListener('click', () => openCart(false));
+    $('#overlay').addEventListener('click', () => openCart(false));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') openCart(false); });
+    renderCart();
+    if (/[?&]cart=1/.test(location.search)) openCart(true); // venant de produit.html
+
+    // ---- Menu mobile ----
+    const menuBtn = $('#menuBtn'), mobileMenu = $('#mobileMenu');
+    menuBtn.addEventListener('click', () => {
+      const open = mobileMenu.classList.toggle('hidden') === false;
+      menuBtn.setAttribute('aria-expanded', open);
+    });
+    $$('.nav-mobile').forEach(a => a.addEventListener('click', () => mobileMenu.classList.add('hidden')));
+
+
+    /* ===== Données (démo) — viendront de la base de données =====
+       [identifiant, nom, prix FCFA, catégorie, disponible (1/0), photo principale, description] */
+    const W = [
+      ['aventure', 'Aventure', 25000, 'Homme', 1, './images/nouveaute-aventure.png', 'Pour le sport et les sorties.'],
+      ['classique', 'Classique', 28000, 'Mixte', 1, './images/nouveaute-classique.png', 'Sobre, pour tous les jours.'],
+      ['chronographe', 'Chronographe', 32000, 'Femme', 0, './images/nouveaute-chronographe.png', 'Avec compteurs sur le cadran.'],
+      ['lessentielle', "L'Essentielle", 22000, 'Femme', 1, './images/parfaite-lessentielle.png', 'Modèle féminin sobre et polyvalent.'],
+      ['nocturne', 'Nocturne', 27000, 'Homme', 1, './images/parfaite-nocturne.png', 'Modèle masculin sobre et polyvalent.'],
+      ['heritage', 'Héritage', 30000, 'Mixte', 1, './images/parfaite-heritage.png', 'Modèle mixte sobre et polyvalent.'],
+      ['oceane', 'Océane', 24000, 'Femme', 0, './images/parfaite-oceane.png', 'Modèle féminin sobre et polyvalent.']
+    ].map(a => ({ slug: a[0], name: a[1], price: a[2], cat: a[3], ok: !!a[4], img: a[5], desc: a[6] }));
+    /* Couleurs de chaque modèle : [nom, couleur de la pastille, suffixe du fichier photo] */
+    const COLORS = [['Bleu nuit', '#14243D', 'bleu'], ['Noir', '#1A1A1A', 'noir'], ['Acier', '#C9CDD1', 'acier'], ['Or', '#C9A96A', 'or']];
+
+    let idx = W.findIndex(w => w.slug === new URLSearchParams(location.search).get('m'));
+    if (idx < 0) idx = 0;
+    const p = W[idx];
+    const photo = i => i === 0 ? p.img : `./images/${p.slug}-${COLORS[i][2]}.png`;
+    let ci = 0;
+
+    document.title = p.name + ' — Chrono Bénin';
+    $('#crumb').textContent = p.name;
+    $('#name').textContent = p.name;
+    $('#sub').textContent = 'Montre ' + p.cat.toLowerCase();
+    $('#price').textContent = fmt(p.price);
+    $('#desc').textContent = p.desc;
+    $('#dCat').textContent = p.cat;
+    $('#thumbs').innerHTML = COLORS.map((c, i) =>
+      `<button type="button" class="thumb" data-i="${i}" aria-label="${c[0]}" aria-pressed="${i === 0}">` +
+      `<img src="${photo(i)}" alt="" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='${p.img}';this.classList.add('missing')}else{this.remove()}">` +
+      `<i style="background:${c[1]}"></i></button>`).join('');
+
+    function setColor(i) {
+      ci = i;
+      $$('.thumb').forEach((b, k) => b.setAttribute('aria-pressed', k === i));
+      $('#colorName').textContent = $('#dColor').textContent = COLORS[i][0];
+      const img = $('#mainImg'); img.style.opacity = 0;
+      setTimeout(() => { img.onerror = function () { slotFallback(this); }; img.alt = p.name + ', ' + COLORS[i][0]; img.src = photo(i); img.style.opacity = 1; }, 160);
+      $('#buy').href = p.ok ? wa(`Bonjour, je souhaite commander :\n- 1 × ${p.name}, couleur ${COLORS[i][0]} (${fmt(p.price)})\nNom : \nAdresse de livraison : `) : '#';
+      $('#add').dataset.name = `${p.name} — ${COLORS[i][0]}`; $('#add').dataset.price = p.price;
+    }
+    $('#thumbs').addEventListener('click', e => { const b = e.target.closest('.thumb'); if (b) setColor(+b.dataset.i); });
+    setColor(0);
+    $('#pay').addEventListener('click', () => { if (!p.ok) return; addToCart(`${p.name} — ${COLORS[ci][0]}`, p.price); location.href = 'commande.html'; });
+
+    /* Disponibilité : disponible = rien de plus ; indisponible = puce, point gris, boutons désactivés */
+    $('#dStock').textContent = p.ok ? 'Disponible' : 'Indisponible';
+    if (!p.ok) {
+      $('#chip').classList.remove('hidden');
+      $('#dot').className = 'h-2 w-2 rounded-full bg-neutral-400';
+      $('#stockTxt').textContent = 'Indisponible';
+      $('#mainImg').classList.add('opacity-60', 'grayscale');
+      $('#buyTxt').textContent = $('#payTxt').textContent = 'Indisponible';
+      $('#add').removeAttribute('data-add');
+      ['#buy', '#add', '#pay'].forEach(s => { const e = $(s); e.setAttribute('aria-disabled', 'true'); e.classList.add('pointer-events-none', 'opacity-40'); });
+    }
+
+    /* Autres modèles */
+    const tints = ['#F1F0EC', '#E9EDF1', '#EFE9E1', '#E8EEE9'];
+    $('#others').innerHTML = W.filter(w => w !== p).slice(0, 4).map((w, k) =>
+      `<a href="produit.html?m=${w.slug}" class="group w-[190px] shrink-0 snap-start sm:w-auto">
+        <div class="relative aspect-[4/5] overflow-hidden rounded-[20px]" style="background:${tints[k % 4]}">
+          <div class="absolute inset-0 grid place-items-center p-6"><img src="${w.img}" alt="Montre ${esc(w.name)}" loading="lazy" data-slot="PHOTO MONTRE" data-ph="300x420" onerror="slotFallback(this)" class="max-h-full w-auto object-contain transition-transform duration-700 group-hover:scale-105 ${w.ok ? '' : 'opacity-50 grayscale'}"></div>
+        </div>
+        <div class="mt-3 flex items-baseline justify-between gap-3"><p class="serif text-[18px]">${esc(w.name)}</p><p class="text-[14px] font-medium">${w.ok ? fmt(w.price) : 'Indisponible'}</p></div>
+      </a>`).join('');
+</script>
+</body>
+</html>

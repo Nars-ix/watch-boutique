@@ -1,0 +1,28 @@
+{% load static %}
+<section class="relative mx-4 mb-12 overflow-hidden rounded-[32px] bg-[#F3F3F2] md:mx-8 md:rounded-[40px]">
+  <!-- Image pour ordinateur (à droite) -->
+  <div class="pointer-events-none absolute inset-y-0 right-0 hidden w-[58%] md:block">
+    <img src="{% static 'img/modern-watch-desktop.png' %}" alt="Montre moderne" width="1000" height="900" loading="lazy" class="h-full w-full object-cover object-center" />
+    <div class="absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-[#F3F3F2] to-transparent"></div>
+  </div>
+
+  <!-- Image pour mobile (en arrière-plan) -->
+  <div class="pointer-events-none absolute inset-0 bg-[#0B0D0E] md:hidden">
+    <img src="{% static 'img/modern-watch-mobile.webp' %}" alt="" aria-hidden="true" width="800" height="1000" loading="lazy" class="h-full w-full object-cover object-center" />
+    <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/50 to-black/30"></div>
+  </div>
+
+  <div class="relative z-10 flex min-h-[500px] items-end p-7 md:min-h-[580px] md:items-center md:p-16">
+    <div class="max-w-[460px] text-white md:text-ink">
+      <h2 class="serif text-[38px] leading-[0.95] tracking-[-0.02em] md:text-[56px]">
+        Des montres modernes pour chaque occasion
+      </h2>
+      <p class="mt-5 max-w-[36ch] text-[15px] leading-[1.7] text-white/80 md:text-black/60">
+        Du bureau à vos soirées, une montre qui s'adapte. Cadran sobre, finition soignée, élégance discrète.
+      </p>
+      <a href="{% url 'shop' %}" class="mt-8 inline-flex h-[52px] items-center rounded-full bg-white px-7 text-[15px] font-medium text-black transition hover:bg-gold md:bg-ink md:text-white md:hover:bg-gold md:hover:text-ink">
+        Explorer la collection
+      </a>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Confirmation — Chrono Bénin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600&family=Newsreader:opsz,wght@6..72,300;6..72,400;6..72,500&display=swap"
+    rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Hanken Grotesk"', 'system-ui', 'sans-serif'],
+            serif: ['"Newsreader"', 'Georgia', 'serif'],
+          },
+          colors: {
+            ink: '#1A1A1A',
+            gold: '#C9A96A',
+          }
+        }
+      }
+    }
+  </script>
+<style>
+  html { scroll-behavior: smooth; }
+  body { background: #FCFCFB; color: #1A1A1A; -webkit-font-smoothing: antialiased; }
+  :focus-visible { outline: 2px solid #C9A96A; outline-offset: 3px; }
+</style>
+</head>
+<body class="font-sans antialiased">
+
+  <!-- Barre de navigation : celle des autres pages (version claire, sans fond) -->
+  <header class="relative z-50">
+    <div class="relative mx-auto flex h-[84px] max-w-[1440px] items-center justify-between px-6 md:px-8">
+
+      <a href="index.html" class="flex items-center gap-2.5" aria-label="Chrono Bénin — accueil">
+        <!-- 📷 LOGO À METTRE ICI : ./images/logo-chrono-benin.svg (sinon le .png est essayé automatiquement).
+             Tant qu'il n'y a pas de logo, un cadre pointillé « LOGO ICI » s'affiche à cette place.
+             La classe « brightness-0 » rend le logo blanc sur le fond sombre.
+             Si ton logo est déjà clair ou en couleur, SUPPRIME ces deux classes. -->
+        <img src="photos\logo_horloge.svg" alt="Chrono Bénin" class="h-10 w-auto brightness-0"
+          data-slot="LOGO ICI" data-ph="220x56"
+          onerror="if(!this.dataset.tried){this.dataset.tried=1;this.src='./images/logo-chrono-benin.png'}else{slotFallback(this,'logo-chrono-benin.svg ou .png')}" />
+      </a>
+
+      <nav class="absolute left-1/2 hidden -translate-x-1/2 items-center gap-9 md:flex"
+        aria-label="Navigation principale">
+        <a href="index.html" class="text-[14px] font-medium text-black/55 transition hover:text-black">Accueil</a>
+        <a href="boutique.html" class="text-[14px] font-medium text-black/55 transition hover:text-black">Boutique</a>
+        <a href="index.html#atouts" class="text-[14px] font-medium text-black/55 transition hover:text-black">Nos atouts</a>
+        <a href="index.html#contact" class="text-[14px] font-medium text-black/55 transition hover:text-black">Contact</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <a href="boutique.html" aria-label="Rechercher"
+          class="grid h-10 w-10 place-items-center rounded-full text-[#1A1A1A] transition hover:bg-black/5">
+          <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+        </a>
+
+        <!-- Panier : icône de chariot de supermarché -->
+        <button
+          class="open-cart relative grid h-10 w-10 place-items-center rounded-full text-[#1A1A1A] transition hover:bg-black/5"
+          aria-label="Ouvrir le panier">
+          <svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="8" cy="21" r="1" />
+            <circle cx="19" cy="21" r="1" />
+            <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
+          </svg>
+          <span
+            class="cart-count absolute -right-0.5 -top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-gold px-1 text-[11px] font-semibold text-black">0</span>
+        </button>
+
+        <a data-wa href="#" target="_blank" rel="noopener"
+          class="hidden h-10 items-center rounded-full bg-black/[0.06] px-5 text-[13.5px] font-medium text-[#1A1A1A] transition hover:bg-black/10 md:inline-flex">Commander
+          sur WhatsApp</a>
+
+        <button id="menuBtn" aria-label="Menu" aria-expanded="false"
+          class="grid h-10 w-10 place-items-center rounded-full text-[#1A1A1A] transition hover:bg-black/5 md:hidden">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" x2="20" y1="12" y2="12" />
+            <line x1="4" x2="20" y1="6" y2="6" />
+            <line x1="4" x2="20" y1="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Barre de recherche (s'ouvre avec la loupe) -->
+    
+    <!-- Menu mobile (ce panneau a un fond, la barre du haut non) -->
+    <div id="mobileMenu" class="mx-4 mt-2 hidden rounded-2xl bg-black/85 px-6 py-6 backdrop-blur md:hidden">
+      <div class="flex flex-col gap-4 text-white">
+        <a href="index.html" class="nav-mobile">Accueil</a>
+        <a href="boutique.html" class="nav-mobile text-white/70">Boutique</a>
+        <a href="index.html#atouts" class="nav-mobile text-white/70">Nos atouts</a>
+        <a href="index.html#contact" class="nav-mobile text-white/70">Contact</a>
+        <a data-wa href="#" target="_blank" rel="noopener"
+          class="mt-2 inline-flex h-11 items-center justify-center rounded-full bg-white px-6 text-sm font-medium text-black">Commander
+          sur WhatsApp</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-[760px] px-6 pb-24 pt-2 md:pb-32">
+    <nav aria-label="Fil d'Ariane" class="pb-6 pt-2 text-[13px] text-black/50">
+      <a href="index.html" class="transition hover:text-black">Accueil</a> <span aria-hidden="true">/</span> <span class="text-black">Confirmation</span>
+    </nav>
+    <section aria-live="polite">
+      <div id="stIcon" class="grid h-16 w-16 place-items-center"></div>
+      <h1 id="stTitle" class="serif mt-6 text-[40px] font-light leading-[1.05] tracking-[-0.03em] md:text-[56px]"></h1>
+      <p id="stText" class="mt-4 max-w-[52ch] text-[16px] leading-[1.75] text-black/60"></p>
+      <div id="stActions" class="mt-8 flex flex-col gap-3 sm:flex-row"></div>
+    </section>
+
+    <section aria-label="Votre commande" class="mt-14 bg-[#F4F3EF] p-6 md:p-8">
+      <div class="flex flex-wrap items-baseline justify-between gap-2"><h2 class="serif text-[26px]">Commande <span id="oRef"></span></h2><p id="oStatus" class="text-[14px] text-black/55"></p></div>
+      <div id="oItems" class="mt-5 divide-y divide-black/10"></div>
+      <div class="mt-4 flex justify-between border-t border-black/10 pt-4 text-[18px] font-semibold"><span>Total</span><span id="oTotal"></span></div>
+      <p id="oWho" class="mt-5 text-[14px] leading-[1.7] text-black/60"></p>
+    </section>
+
+    <!-- MAQUETTE SEULEMENT : aperçu des 4 états. Le serveur choisit l'état d'après le paiement (webhook), pas d'après l'adresse. À retirer en production. -->
+    <p class="mt-10 text-[13px] text-black/45">Aperçu des états :
+      <a class="underline underline-offset-4" href="confirmation.html?statut=paye">paiement reçu</a> ·
+      <a class="underline underline-offset-4" href="confirmation.html?statut=attente">en attente</a> ·
+      <a class="underline underline-offset-4" href="confirmation.html?statut=echec">échec</a> ·
+      <a class="underline underline-offset-4" href="confirmation.html?statut=whatsapp">WhatsApp</a></p>
+  </main>
+
+  <!-- ==================== FOOTER ====================
+       Pleine largeur : aucune marge, aucun arrondi. 4 colonnes, ligne de droits, signature géante en bas. -->
+  <footer id="contact" class="serif relative overflow-hidden bg-[#0B0D0E] text-white">
+    <div class="mx-auto max-w-[1440px] px-6 pt-20 md:px-8 md:pt-28">
+      <div class="grid gap-14 md:grid-cols-[1.5fr_1fr_1fr_1.2fr]">
+        <div>
+          <p class="max-w-[24ch] text-[26px] font-light leading-[1.2] md:text-[32px]">Montres pour homme, femme et mixtes, du classique au sport.</p>
+          <a data-wa href="#" target="_blank" rel="noopener"
+            class="mt-8 inline-flex h-12 items-center gap-3 border border-white/30 px-6 text-[16px] transition hover:border-gold hover:bg-gold hover:text-[#0B0D0E]"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>Commander sur WhatsApp</a>
+        </div>
+        <nav aria-label="Pied de page" class="flex flex-col gap-3 text-[17px] text-white/75">
+          <p class="mb-2 text-[14px] text-white/40">Naviguer</p>
+          <a href="index.html" class="transition hover:text-gold">Accueil</a>
+          <a href="index.html#marques" class="transition hover:text-gold">Marques</a>
+          <a href="index.html#nouveautes" class="transition hover:text-gold">Nouveautés</a>
+          <a href="boutique.html" class="transition hover:text-gold">Boutique</a>
+          <a href="index.html#atouts" class="transition hover:text-gold">Nos atouts</a>
+        </nav>
+        <nav aria-label="Catégories" class="flex flex-col gap-3 text-[17px] text-white/75">
+          <p class="mb-2 text-[14px] text-white/40">Catégories</p>
+          <a href="boutique.html?cat=Homme" class="transition hover:text-gold">Homme</a>
+          <a href="boutique.html?cat=Femme" class="transition hover:text-gold">Femme</a>
+          <a href="boutique.html?cat=Mixte" class="transition hover:text-gold">Mixte</a>
+        </nav>
+        <div class="flex flex-col gap-3 text-[17px] text-white/75">
+          <p class="mb-2 text-[14px] text-white/40">Nous joindre</p>
+          <a href="tel:+2290140511967" class="transition hover:text-gold">+229 01 40 51 19 67</a> <!-- NUMÉRO : à vérifier avec le client (10 chiffres, préfixe 01, depuis le 30/11/2024) -->
+          <span>Cotonou, Bénin</span>
+          <span>Livraison à Cotonou et environs</span>
+          <span>7j/7, de 8h à 20h</span> <!-- HORAIRES : à valider -->
+          <a href="mailto:zomakpeezechiel@icloud.com" class="break-all transition hover:text-gold">zomakpeezechiel@icloud.com</a> <!-- E-MAIL : à retirer si le client ne veut pas l'afficher -->
+          <a href="https://www.tiktok.com/@brunozomakpe" target="_blank" rel="noopener" class="transition hover:text-gold">TikTok : @brunozomakpe</a>
+        </div>
+      </div>
+      <div class="mt-20 flex flex-col gap-2 border-t border-white/10 pt-6 text-[14px] text-white/40 md:flex-row md:items-center md:justify-between">
+        <span>© 2026 Chrono Bénin. Tous droits réservés.</span>
+        <a href="#" class="transition hover:text-white">Retour en haut ↑</a>
+      </div>
+    </div>
+    <!-- Signature géante, décorative (invisible pour les lecteurs d'écran) -->
+    <p aria-hidden="true" class="-mb-[2vw] mt-10 select-none whitespace-nowrap text-center text-[16vw] font-light leading-[0.78] tracking-[-0.04em] text-white">Chrono Bénin</p>
+  </footer>
+
+  <!-- ==================== PANIER (tiroir) ==================== -->
+  <div id="overlay" class="fixed inset-0 z-[60] hidden bg-black/50"></div>
+  <aside id="drawer"
+    class="fixed right-0 top-0 z-[70] flex h-full w-full max-w-sm translate-x-full flex-col bg-white text-[#1A1A1A] transition-transform duration-300"
+    aria-label="Panier">
+    <div class="flex items-center justify-between border-b border-black/10 p-5">
+      <h2 class="serif text-[24px]">Mon panier</h2>
+      <button id="closeCart" class="text-3xl leading-none" aria-label="Fermer le panier">×</button>
+    </div>
+    <div id="cartItems" data-lenis-prevent class="flex-1 space-y-4 overflow-y-auto p-5"></div>
+    <div class="border-t border-black/10 p-5">
+      <div class="mb-4 flex justify-between font-semibold"><span>Total</span><span id="cartTotal">0 FCFA</span></div>
+      <a id="payBtn" href="commande.html" class="block rounded-full bg-black py-3.5 text-center font-semibold text-white transition hover:bg-gold hover:text-black">Payer en ligne</a>
+      <p class="mt-2 text-center text-xs text-black/50">Mobile Money (MTN, Moov, Celtiis) ou carte bancaire</p>
+      <a id="orderBtn" href="#" target="_blank" rel="noopener" class="mt-4 block text-center text-sm text-black/60 underline underline-offset-4 transition hover:text-black">Ou commander sur WhatsApp</a>
+    </div>
+  </aside>
+
+  <!-- ==================== NOTIFICATION ==================== -->
+  <div id="toast" role="status"
+    class="pointer-events-none fixed bottom-24 left-1/2 z-[100] -translate-x-1/2 translate-y-4 rounded-full bg-black px-5 py-2.5 text-[13px] text-white opacity-0 transition-all">
+  </div>
+
+  
+<script>
+function slotFallback(img, fileLabel) {
+      img.onerror = null;
+      const m = (img.dataset.ph || '300x420').split('x'), w = +m[0], h = +m[1];
+      const fs = Math.max(11, Math.round(Math.min(w, h) / 18));
+      const title = img.dataset.slot || 'PHOTO ICI';
+      const file = fileLabel || (img.getAttribute('src') || '').split('/').pop();
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' +
+        '<rect x="2" y="2" width="' + (w - 4) + '" height="' + (h - 4) + '" rx="14" fill="#808080" fill-opacity=".12" stroke="#808080" stroke-opacity=".8" stroke-width="2" stroke-dasharray="8 6"/>' +
+        '<text x="50%" y="' + (h / 2 - fs * 0.3) + '" text-anchor="middle" font-family="Arial,sans-serif" font-size="' + fs + '" font-weight="700" fill="#8a8a8a">' + title + '</text>' +
+        '<text x="50%" y="' + (h / 2 + fs * 1.1) + '" text-anchor="middle" font-family="Arial,sans-serif" font-size="' + Math.max(10, fs - 3) + '" fill="#8a8a8a">' + file + '</text></svg>';
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    // ⚙️ RÉGLAGE : numéro WhatsApp du vendeur, sans le « + » (ex. 22901234567)
+    const WHATSAPP = '2290140511967'; // à vérifier avec le client : ouvrir le lien et contrôler que la bonne discussion s'ouvre
+
+    const $ = (s, r = document) => r.querySelector(s);
+    const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+    const fmt = n => Number(n).toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g, ' ') + ' FCFA';
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const wa = text => `https://wa.me/${WHATSAPP}${text ? '?text=' + encodeURIComponent(text) : ''}`;
+
+    // ---- Liens WhatsApp ----
+    $$('[data-wa]').forEach(a => a.href = wa());
+
+    // ---- Notification ----
+    const toast = $('#toast');
+    let toastTimer;
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.style.opacity = '1';
+      toast.style.transform = 'translate(-50%, 0)';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translate(-50%, 1rem)';
+      }, 2200);
+    }
+
+    // ---- Panier ----
+    let cart = [];
+    try { cart = JSON.parse(localStorage.getItem('chrono_cart_template') || '[]'); } catch (e) { cart = []; }
+
+    function saveCart() { try { localStorage.setItem('chrono_cart_template', JSON.stringify(cart)); } catch (e) { } }
+
+    function renderCart() {
+      const count = cart.reduce((s, i) => s + i.qty, 0);
+      const total = cart.reduce((s, i) => s + i.qty * i.price, 0);
+      $$('.cart-count').forEach(c => c.textContent = count);
+      $('#cartTotal').textContent = fmt(total);
+      $('#cartItems').innerHTML = cart.length
+        ? cart.map((i, k) => `<div class="flex items-center gap-3">
+            <div class="flex-1 text-sm"><b>${esc(i.name)}</b><div class="text-black/60">${fmt(i.price)}</div></div>
+            <div class="flex items-center gap-2">
+              <button data-q="-1" data-k="${k}" class="h-7 w-7 rounded-full border" aria-label="Retirer un">−</button>
+              <span class="w-4 text-center text-sm">${i.qty}</span>
+              <button data-q="1" data-k="${k}" class="h-7 w-7 rounded-full border" aria-label="Ajouter un">+</button>
+            </div></div>`).join('')
+        : '<p class="text-sm text-black/60">Votre panier est vide. Ajoutez une montre pour commencer.</p>';
+      const msg = cart.length
+        ? 'Bonjour, je souhaite commander :\n' + cart.map(i => `- ${i.qty} × ${i.name} (${fmt(i.price * i.qty)})`).join('\n') + `\nTotal : ${fmt(total)}\nNom : \nAdresse de livraison : `
+        : 'Bonjour, je souhaite des informations sur vos montres.';
+      $('#orderBtn').href = wa(msg);
+      const pay = $('#payBtn');
+      pay.setAttribute('aria-disabled', String(!cart.length));
+      pay.classList.toggle('pointer-events-none', !cart.length); pay.classList.toggle('opacity-40', !cart.length);
+    }
+
+    function addToCart(name, price) {
+      const it = cart.find(i => i.name === name);
+      it ? it.qty++ : cart.push({ name, price: Number(price), qty: 1 });
+      saveCart(); renderCart();
+      showToast(name + ' ajouté au panier');
+    }
+
+    function openCart(open) {
+      $('#drawer').classList.toggle('translate-x-full', !open);
+      $('#overlay').classList.toggle('hidden', !open);
+    }
+
+    document.addEventListener('click', e => {
+      const add = e.target.closest('[data-add]');
+      if (add) return addToCart(add.dataset.name, add.dataset.price);
+      if (e.target.closest('.open-cart')) return openCart(true);
+      const q = e.target.closest('[data-q]');
+      if (q) {
+        const it = cart[+q.dataset.k];
+        it.qty += +q.dataset.q;
+        if (it.qty <= 0) cart.splice(+q.dataset.k, 1);
+        saveCart(); renderCart();
+      }
+    });
+    $('#closeCart').addEventListener('click', () => openCart(false));
+    $('#overlay').addEventListener('click', () => openCart(false));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') openCart(false); });
+    renderCart();
+    if (/[?&]cart=1/.test(location.search)) openCart(true); // venant de produit.html
+
+    // ---- Menu mobile ----
+    const menuBtn = $('#menuBtn'), mobileMenu = $('#mobileMenu');
+    menuBtn.addEventListener('click', () => {
+      const open = mobileMenu.classList.toggle('hidden') === false;
+      menuBtn.setAttribute('aria-expanded', open);
+    });
+    $$('.nav-mobile').forEach(a => a.addEventListener('click', () => mobileMenu.classList.add('hidden')));
+
+
+    /* ===== Page de confirmation =====
+       PRODUCTION : adresse /commande/<référence>/ ; l'état vient du serveur (paiement confirmé par le partenaire, jamais par cette page).
+       Ici, l'état est lu dans l'adresse (?statut=paye | attente | echec | whatsapp) pour la maquette. */
+    const ICON = {
+      check: '<path d="M20 6 9 17l-5-5"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+      x: '<path d="M18 6 6 18M6 6l12 12"/>', chat: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>'
+    };
+    const o = (() => { try { return JSON.parse(localStorage.getItem('chrono_last_order')); } catch (e) { return null; } })() ||
+      { ref: 'CB-260001', items: [{ name: 'Nocturne — Noir', price: 27000, qty: 1 }], total: 27000, customer: { name: 'Nom du client', phone: '01 00 00 00 00', district: 'Cotonou', address: 'Adresse' } };
+    const message = `Bonjour, je souhaite finaliser ma commande ${o.ref} sur WhatsApp.`;
+    const STATES = {
+      paye: { icon: 'check', bg: '#E6F2EA', fg: '#1F6B3A', label: 'Payée', title: 'Paiement reçu. Merci !',
+        text: `Votre commande ${o.ref} est confirmée. Nous vous contactons sur WhatsApp pour organiser la livraison.`,
+        actions: [['Retour à la boutique', 'boutique.html', true]] },
+      attente: { icon: 'clock', bg: '#F6EFDD', fg: '#8A6D3B', label: 'Paiement en attente', title: 'Paiement en cours de vérification',
+        text: `Nous attendons la confirmation de votre opérateur pour la commande ${o.ref}. Si vous avez validé le paiement sur votre téléphone, patientez quelques instants : cette page se met à jour toute seule.`,
+        actions: [['Actualiser', 'confirmation.html?statut=attente', true], ['Finaliser sur WhatsApp', wa(message), false, true]] },
+      echec: { icon: 'x', bg: '#F8E4E1', fg: '#B3261E', label: 'Paiement échoué', title: "Le paiement n'a pas abouti",
+        text: `Votre commande ${o.ref} est enregistrée, mais elle n'est pas payée. Vous pouvez réessayer ou la finaliser sur WhatsApp.`,
+        actions: [['Réessayer le paiement', 'commande.html', true], ['Finaliser sur WhatsApp', wa(message), false, true]] },
+      whatsapp: { icon: 'chat', bg: '#E4F1EC', fg: '#1F6B3A', label: 'À régler à la livraison', title: 'Commande enregistrée',
+        text: `Envoyez le message WhatsApp pour que nous confirmions votre commande ${o.ref}. Vous réglez à la livraison.`,
+        actions: [['Ouvrir WhatsApp', wa(message), true, true], ['Payer en ligne plutôt', 'commande.html', false]] }
+    };
+    const key = new URLSearchParams(location.search).get('statut');
+    const S = STATES[key] || STATES.attente;
+    document.title = S.title + ' — Chrono Bénin';
+    $('#stIcon').style.background = S.bg; $('#stIcon').style.color = S.fg;
+    $('#stIcon').innerHTML = `<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[S.icon]}</svg>`;
+    $('#stTitle').textContent = S.title; $('#stText').textContent = S.text;
+    $('#stActions').innerHTML = S.actions.map(a => `<a href="${esc(a[1])}"${a[3] ? ' target="_blank" rel="noopener"' : ''} class="${a[2]
+      ? 'flex h-14 items-center justify-center bg-[#1A1A1A] px-8 text-[15px] font-medium text-white transition hover:bg-gold hover:text-[#1A1A1A]'
+      : 'flex h-14 items-center justify-center border border-black/20 px-8 text-[15px] transition hover:border-[#1A1A1A]'}">${esc(a[0])}</a>`).join('');
+    $('#oRef').textContent = o.ref; $('#oStatus').textContent = S.label;
+    $('#oItems').innerHTML = o.items.map(i => `<div class="flex items-start justify-between gap-4 py-3 text-[15px]"><span>${esc(i.name)} <span class="text-black/50">× ${i.qty}</span></span><span class="shrink-0">${fmt(i.price * i.qty)}</span></div>`).join('');
+    $('#oTotal').textContent = fmt(o.total);
+    $('#oWho').textContent = `${o.customer.name} · ${o.customer.phone} · ${o.customer.district}, ${o.customer.address}`;
+    if (key === 'paye' || key === 'whatsapp') { cart = []; saveCart(); renderCart(); } // commande enregistrée : on vide le panier
+</script>
+</body>
+</html>

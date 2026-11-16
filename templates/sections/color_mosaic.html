@@ -1,0 +1,106 @@
+{% load static %}
+<section id="couleurs" class="pb-32 md:pb-44">
+  <div class="mx-auto flex max-w-[1440px] flex-col gap-6 px-6 md:flex-row md:items-end md:justify-between md:px-8">
+    <h2 class="section-title serif font-normal text-ink">
+      L'univers horloger,<br />dans les moindres détails
+    </h2>
+    <div class="max-w-[44ch]">
+      <p class="text-[16px] leading-[1.75] text-black/60">
+        Coffrets d'exception, bracelets raffinés, finitions soignées : découvrez notre univers et trouvez la montre faite pour vous.
+      </p>
+      <div class="mt-6">
+        <a href="{% url 'shop' %}" class="inline-flex items-center gap-3 rounded-full bg-ink px-8 py-3.5 text-[15px] font-medium text-white transition-all duration-300 hover:bg-gold hover:text-ink shadow-sm group">
+          <span>Découvrir la collection</span>
+          <svg class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14M12 5l7 7-7 7" />
+          </svg>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div
+    class="mosaic mt-16 grid h-[560px] grid-cols-2 gap-3 overflow-hidden md:h-[700px] sm:grid-cols-4 lg:grid-cols-5"
+    aria-hidden="true">
+
+    <!-- Colonne 1 -->
+    <div>
+      <div class="mcol" style="animation-duration:40s;animation-delay:0s">
+        <div class="cell solid" style="background:#14243D;color:#fff"><span class="serif">Bleu nuit</span></div>
+        <div class="cell" style="background:#D9DBDD">
+          <img src="{% static 'img/mosaic/montre-bracelet-acier.png' %}" alt="" loading="lazy" class="h-full w-full object-contain p-6" />
+        </div>
+        <div class="cell solid" style="background:#8C2F2F;color:#fff"><span class="serif">Bordeaux</span></div>
+        <div class="cell" style="background:#EFEBE2">
+          <img src="{% static 'img/mosaic/watch_ruban_green_final.png' %}" alt="" loading="lazy" class="h-full w-full object-contain p-6" />
+        </div>
+        <div class="cell solid" style="background:#C9A96A;color:#1A1A1A"><span class="serif">Or</span></div>
+      </div>
+    </div>
+
+    <!-- Colonne 2 -->
+    <div>
+      <div class="mcol up" style="animation-duration:46s;animation-delay:-9s">
+        <div class="cell" style="background:#EAEAEA">
+          <img src="{% static 'img/mosaic/boite-cadeau-cuir-noir.png' %}" alt="" loading="lazy" class="h-full w-full object-contain p-6" />
+        </div>
+        <div class="cell solid" style="background:#1A1A1A;color:#fff"><span class="serif">Noir</span></div>
+        <div class="cell" style="background:#EFEBE2">
+          <img src="{% static 'img/mosaic/multi_box_ruban_transparent.png' %}" alt="" loading="lazy" class="h-full w-full object-contain p-6" />
+        </div>
+        <div class="cell solid" style="background:#EFEBE2;color:#1A1A1A"><span class="serif">Écru</span></div>
+        <div class="cell" style="background:#F4EFEA">
+          <img src="{% static 'img/mosaic/montre-doree.png' %}" alt="" loading="lazy" class="h-full w-full object-contain p-6" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Colonne 3 -->
+    <div class="hidden sm:block">
+      <div class="mcol" style="animation-duration:38s;animation-delay:-4s">
+        <div class="cell solid" style="background:#C9A96A;color:#1A1A1A"><span class="serif">Or</span></div>
+        <div class="cell" style="background:#E8DCC0">
+          <img src="{% static 'img/mosaic/boite-cadeau-cuir-marron.png' %}" alt="" loading="lazy" class="h-full w-full object-contain p-6" />
+        </div>
+        <div class="cell solid" style="background:#D9DBDD;color:#1A1A1A"><span class="serif">Acier</span></div>
+        <div class="cell" style="background:#EFEBE2">
+          <img src="{% static 'img/mosaic/rolex_sky_dweller_sans_fond.png' %}" alt="" loading="lazy" class="h-full w-full object-contain p-6" />
+        </div>
+        <div class="cell solid" style="background:#2F5D46;color:#fff"><span class="serif">Vert</span></div>
+      </div>
+    </div>
+
+    <!-- Colonne 4 -->
+    <div class="hidden sm:block">
+      <div class="mcol up" style="animation-duration:44s;animation-delay:-14s">
+        <div class="cell" style="background:#E6E1D8">
+          <img src="{% static 'img/mosaic/explorer-bois-sans-fond-web.png' %}" alt="" loading="lazy" class="h-full w-full object-contain p-6" />
+        </div>
+        <div class="cell solid" style="background:#14243D;color:#fff"><span class="serif">Bleu nuit</span></div>
+        <div class="cell" style="background:#D9DBDD">
+          <img src="{% static 'img/mosaic/bracelet_cuir_beige_corne_sans_fond.png' %}" alt="" loading="lazy" class="h-full w-full object-contain p-6" />
+        </div>
+        <div class="cell solid" style="background:#8C2F2F;color:#fff"><span class="serif">Bordeaux</span></div>
+        <div class="cell" style="background:#EAEAEA">
+          <img src="{% static 'img/mosaic/montre-cuir-marron.png' %}" alt="" loading="lazy" class="h-full w-full object-contain p-6" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Colonne 5 -->
+    <div class="hidden lg:block">
+      <div class="mcol" style="animation-duration:36s;animation-delay:-7s">
+        <div class="cell solid" style="background:#2F5D46;color:#fff"><span class="serif">Vert</span></div>
+        <div class="cell" style="background:#EFEBE2">
+          <img src="{% static 'img/mosaic/montre-bracelet-maille.png' %}" alt="" loading="lazy" class="h-full w-full object-contain p-6" />
+        </div>
+        <div class="cell solid" style="background:#1A1A1A;color:#fff"><span class="serif">Noir</span></div>
+        <div class="cell" style="background:#D9DBDD">
+          <img src="{% static 'img/mosaic/raidillon_chronographe_sans_fond.png' %}" alt="" loading="lazy" class="h-full w-full object-contain p-6" />
+        </div>
+        <div class="cell solid" style="background:#EFEBE2;color:#1A1A1A"><span class="serif">Écru</span></div>
+      </div>
+    </div>
+
+  </div>
+</section>

@@ -1,0 +1,216 @@
+{% extends "base.html" %}
+{% load static shop_extras %}
+
+{% block title %}{{ watch.name }} — {{ shop_settings.shop_name }}{% endblock %}
+{% block meta_description %}{{ watch.name }} ({{ watch.price|fcfa }}) : montre {{ watch.gender|lower }} disponible chez {{ shop_settings.shop_name }}. Livraison à Cotonou et environs.{% endblock %}
+
+{% block navbar %}
+  {% include "components/navbar.html" with nav_variant="light" active_nav="shop" %}
+{% endblock %}
+
+{% block content %}
+<main class="mx-auto max-w-[1280px] px-4 pb-20 pt-4 md:px-8">
+
+  <!-- Fil d'Ariane -->
+  <nav aria-label="Fil d'Ariane" class="px-1 pb-4 pt-2 text-[13px] text-black/50">
+    <a href="{% url 'home' %}" class="transition hover:text-ink">Accueil</a>
+    <span aria-hidden="true" class="mx-1.5">/</span>
+    <a href="{% url 'shop' %}" class="transition hover:text-ink">Boutique</a>
+    <span aria-hidden="true" class="mx-1.5">/</span>
+    <span class="text-ink font-medium">{{ watch.name }}</span>
+  </nav>
+
+  <!-- Grande carte produit blanche (fond moderne arrondi) -->
+  <article class="rounded-[32px] bg-white p-5 shadow-[0_30px_70px_-30px_rgba(0,0,0,0.12)] md:p-8 lg:grid lg:grid-cols-[1.05fr_1fr] lg:gap-14 lg:p-10 border border-black/5">
+
+    <!-- Colonne Gauche : Photos et Déclinaisons Couleurs -->
+    <div>
+      <div class="relative aspect-square overflow-hidden rounded-[24px] bg-[#F4F4F5] lg:aspect-[1/1.08]">
+        {% if not watch.is_available %}
+          <span class="absolute left-4 top-4 z-10 rounded-full bg-white px-3.5 py-1.5 text-[13px] font-medium text-black shadow-sm">
+            Indisponible
+          </span>
+        {% endif %}
+
+        <div class="absolute inset-0 grid place-items-center p-8 lg:p-12">
+          {% if watch.image %}
+            <img id="mainImg" src="{{ watch.image.url }}" alt="{{ watch.name }}" width="600" height="650" class="max-h-full w-auto object-contain transition-opacity duration-200 {% if not watch.is_available %}opacity-50 grayscale{% endif %}" />
+          {% else %}
+            <!-- Bloc neutre élégant -->
+            <div id="mainImg" class="grid h-48 w-48 place-items-center rounded-2xl bg-black/[0.04] text-black/30 border border-black/5">
+              <svg viewBox="0 0 24 24" width="72" height="72" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <polyline points="12 7 12 12 15 15" />
+              </svg>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Sélecteur de couleurs -->
+      {% if colors %}
+        <p class="mt-5 text-[14px] text-black/60">
+          Couleur : <b id="colorName" class="font-semibold text-ink">{{ colors.0.name }}</b>
+        </p>
+        <div id="thumbs" class="mt-3 flex flex-wrap gap-3">
+          {% for color in colors %}
+            <button type="button" class="thumb" data-color-name="{{ color.name }}" data-image-url="{% if color.image %}{{ color.image.url }}{% elif watch.image %}{{ watch.image.url }}{% endif %}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}" aria-label="Couleur {{ color.name }}" title="{{ color.name }}">
+              {% if color.image %}
+                <img src="{{ color.image.url }}" alt="{{ watch.name }} {{ color.name }}" width="92" height="92" loading="lazy" />
+              {% elif watch.image %}
+                <img src="{{ watch.image.url }}" alt="{{ watch.name }} {{ color.name }}" width="92" height="92" loading="lazy" class="opacity-40 grayscale" />
+              {% else %}
+                <div class="h-full w-full bg-black/5"></div>
+              {% endif %}
+              <!-- Pastille de couleur -->
+              <i style="background-color: {{ color.hex_color }};"></i>
+            </button>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Colonne Droite : Informations, Prix, Actions -->
+    <div class="mt-8 lg:mt-0 lg:flex lg:flex-col lg:justify-center">
+      <p class="text-[14px] text-black/55">Montre {{ watch.gender|lower }}</p>
+      <h1 class="serif mt-1 text-[40px] font-light leading-[1.02] tracking-[-0.03em] md:text-[56px] text-ink">
+        {{ watch.name }}
+      </h1>
+
+      <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
+        <p class="text-[28px] font-semibold tracking-tight text-ink">
+          {{ watch.price|fcfa }}
+        </p>
+        <p class="inline-flex items-center gap-2 text-[14px] {% if watch.is_available %}text-black/65{% else %}text-black/45{% endif %}">
+          {% if watch.is_available %}
+            <i class="h-2 w-2 rounded-full bg-emerald-500"></i>
+            <span>Disponible</span>
+          {% else %}
+            <i class="h-2 w-2 rounded-full bg-rose-500"></i>
+            <span>Indisponible</span>
+          {% endif %}
+        </p>
+      </div>
+
+      {% if watch.description %}
+        <p class="mt-5 max-w-[46ch] text-[16px] leading-[1.75] text-black/65">
+          {{ watch.description }}
+        </p>
+      {% endif %}
+
+      <!-- Volets dépliables -->
+      <div class="mt-7 space-y-2">
+        <details class="acc" open>
+          <summary>
+            <span>Détails du modèle</span>
+            <svg class="caret" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+          </summary>
+          <dl class="grid grid-cols-[auto_1fr] gap-x-8 gap-y-2 pb-4 text-[14px]">
+            <dt class="text-black/55">Catégorie</dt>
+            <dd class="font-medium text-ink">{{ watch.gender }}</dd>
+            <dt class="text-black/55">Couleur</dt>
+            <dd id="dColor" class="font-medium text-ink">{% if colors %}{{ colors.0.name }}{% else %}Standard{% endif %}</dd>
+            <dt class="text-black/55">Disponibilité</dt>
+            <dd class="font-medium text-ink">{% if watch.is_available %}En stock{% else %}Indisponible{% endif %}</dd>
+          </dl>
+        </details>
+
+        <details class="acc">
+          <summary>
+            <span>Livraison et commande</span>
+            <svg class="caret" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+          </summary>
+          <p class="pb-4 text-[14px] leading-[1.7] text-black/60">
+            Livraison rapide à Cotonou et ses environs. Aucun compte à créer. Vous payez en ligne en toute sécurité par Mobile Money (MTN, Moov, Celtiis) ou carte bancaire, ou vous confirmez votre commande sur WhatsApp.
+          </p>
+        </details>
+      </div>
+
+      <!-- Boutons d'achat -->
+      {% if watch.is_available %}
+        <div class="mt-6 flex gap-3">
+          <!-- Action principale : Payer maintenant -->
+          <button id="payNowBtn" type="button" class="flex h-14 flex-1 items-center justify-center gap-2.5 rounded-full bg-ink text-[15px] font-medium text-white transition hover:bg-gold hover:text-black active:scale-[.98] shadow-md">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="20" height="14" x="2" y="5" rx="2" />
+              <path d="M2 10h20" />
+            </svg>
+            <span>Payer maintenant</span>
+          </button>
+
+          <!-- Bouton secondaire : Ajouter au panier -->
+          <button id="addToCartBtn" type="button" aria-label="Ajouter au panier" title="Ajouter au panier" class="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-[#F4F4F5] text-ink transition hover:bg-gold active:scale-95 shadow-sm">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+              <path d="M3 6h18" />
+              <path d="M16 10a4 4 0 0 1-8 0" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Option discrète : WhatsApp -->
+        <p class="mt-4 text-center text-[13px] text-black/55">
+          Mobile Money ou carte bancaire.
+          <a id="buyWaBtn" href="https://wa.me/{{ shop_settings.whatsapp_number }}?text={{ 'Bonjour, je souhaite commander la montre '|urlencode }}{{ watch.name|urlencode }}" target="_blank" rel="noopener" class="underline underline-offset-4 text-ink hover:text-gold transition font-medium">
+            Commander plutôt sur WhatsApp
+          </a>
+        </p>
+      {% else %}
+        <!-- Montre indisponible : boutons désactivés -->
+        <div class="mt-6">
+          <button type="button" disabled class="flex h-14 w-full items-center justify-center rounded-full bg-black/10 text-[15px] font-medium text-black/40 cursor-not-allowed">
+            Modèle actuellement indisponible
+          </button>
+          <p class="mt-3 text-center text-[13px] text-black/55">
+            <a href="https://wa.me/{{ shop_settings.whatsapp_number }}?text={{ 'Bonjour, je souhaite savoir quand la montre '|urlencode }}{{ watch.name|urlencode }}{{ ' sera à nouveau disponible.'|urlencode }}" target="_blank" rel="noopener" class="underline underline-offset-4 text-ink hover:text-gold transition">
+              Nous contacter sur WhatsApp pour connaître le réapprovisionnement
+            </a>
+          </p>
+        </div>
+      {% endif %}
+
+    </div>
+  </article>
+
+  <!-- Autres modèles en bas de page -->
+  {% if other_watches %}
+    <section class="mt-20 md:mt-24" aria-labelledby="othersTitle">
+      <h2 id="othersTitle" class="serif text-[32px] font-normal md:text-[40px] text-ink">
+        Autres modèles
+      </h2>
+      <div id="others" class="-mx-4 mt-8 flex snap-x gap-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-4 sm:gap-6 sm:overflow-visible sm:px-0">
+        {% for other_w in other_watches %}
+          {% include "components/watch_card.html" with watch=other_w card_variant="boutique" %}
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+</main>
+
+<!-- Données JSON pour static/js/product.js -->
+<script id="product-data" type="application/json">
+  {
+    "id": {{ watch.id }},
+    "slug": "{{ watch.slug }}",
+    "name": "{{ watch.name|escapejs }}",
+    "price": {{ watch.price }},
+    "price_fcfa": "{{ watch.price|fcfa }}",
+    "is_available": {{ watch.is_available|yesno:"true,false" }},
+    "image_url": "{% if watch.image %}{{ watch.image.url }}{% endif %}",
+    "colors": [
+      {% for c in colors %}
+        {
+          "name": "{{ c.name|escapejs }}",
+          "hex_color": "{{ c.hex_color }}",
+          "image_url": "{% if c.image %}{{ c.image.url }}{% elif watch.image %}{{ watch.image.url }}{% endif %}"
+        }{% if not forloop.last %},{% endif %}
+      {% endfor %}
+    ]
+  }
+</script>
+{% endblock %}
+
+{% block extra_js %}
+  <script src="{% static 'js/product.js' %}"></script>
+{% endblock %}

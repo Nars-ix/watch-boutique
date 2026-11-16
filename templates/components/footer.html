@@ -1,0 +1,73 @@
+{% load static %}
+<footer id="contact" class="serif relative overflow-hidden bg-[#0B0D0E] text-white">
+  <div class="mx-auto max-w-[1440px] px-6 pt-20 md:px-8 md:pt-28">
+    <div class="grid gap-14 md:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
+      
+      <!-- Colonne 1 : Présentation & WhatsApp -->
+      <div>
+        <p class="max-w-[24ch] text-[26px] font-light leading-[1.2] md:text-[32px]">
+          Montres pour homme, femme et mixtes, du classique au sport.
+        </p>
+        <a href="https://wa.me/{{ shop_settings.whatsapp_number }}?text=Bonjour%20{{ shop_settings.shop_name|urlencode }},%20je%20souhaite%20commander%20une%20montre." target="_blank" rel="noopener" class="mt-8 inline-flex h-12 items-center gap-3 rounded-none border border-white/30 px-6 text-[15px] transition hover:border-gold hover:bg-gold hover:text-[#0B0D0E]">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
+          </svg>
+          Commander sur WhatsApp
+        </a>
+      </div>
+
+      <!-- Colonne 2 : Navigation -->
+      <nav aria-label="Navigation pied de page" class="flex flex-col gap-3 text-[16px] text-white/75">
+        <p class="mb-2 text-[13px] font-sans uppercase tracking-wider text-white/40">Navigation</p>
+        <a href="{% url 'home' %}" class="transition hover:text-gold">Accueil</a>
+        <a href="{% url 'shop' %}" class="transition hover:text-gold">Toute la boutique</a>
+        <a href="{% url 'about' %}" class="transition hover:text-gold">Notre Maison & Atouts</a>
+        <a href="{% url 'faq' %}" class="transition hover:text-gold">Foire aux questions</a>
+        <a href="{% url 'contact' %}" class="transition hover:text-gold">Contact & Horaires</a>
+      </nav>
+
+      <!-- Colonne 3 : Collections -->
+      <nav aria-label="Catégories pied de page" class="flex flex-col gap-3 text-[16px] text-white/75">
+        <p class="mb-2 text-[13px] font-sans uppercase tracking-wider text-white/40">Collections</p>
+        <a href="{% url 'shop' %}?cat=Homme" class="transition hover:text-gold">Montres Homme</a>
+        <a href="{% url 'shop' %}?cat=Femme" class="transition hover:text-gold">Montres Femme</a>
+        <a href="{% url 'shop' %}?cat=Mixte" class="transition hover:text-gold">Montres Mixtes</a>
+        <a href="{% url 'shop' %}?tri=nouveautes" class="transition hover:text-gold">Nouveautés</a>
+      </nav>
+
+      <!-- Colonne 4 : Coordonnées -->
+      <div class="flex flex-col gap-3 text-[16px] text-white/75">
+        <p class="mb-2 text-[13px] font-sans uppercase tracking-wider text-white/40">Nous joindre</p>
+        <a href="tel:+{{ shop_settings.whatsapp_number }}" class="transition hover:text-gold font-sans">{{ shop_settings.formatted_whatsapp }}</a>
+        <span>{{ shop_settings.city }}, Bénin</span>
+        <span class="text-[14px] text-white/60">Livraison à Cotonou et environs</span>
+        <span class="text-[14px] text-white/60">{{ shop_settings.opening_hours }}</span>
+        {% if shop_settings.contact_email %}
+          <a href="mailto:{{ shop_settings.contact_email }}" class="break-all transition hover:text-gold font-sans text-[14px]">{{ shop_settings.contact_email }}</a>
+        {% endif %}
+        {% if shop_settings.tiktok_url %}
+          <a href="{{ shop_settings.tiktok_url }}" target="_blank" rel="noopener" class="transition hover:text-gold font-sans text-[14px] flex items-center gap-1.5">
+            <span>TikTok</span>
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+          </a>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Liens légaux et copyright -->
+    <div class="mt-16 flex flex-col gap-4 border-t border-white/10 pt-6 text-[13px] text-white/40 md:flex-row md:items-center md:justify-between font-sans">
+      <div class="flex flex-wrap gap-x-6 gap-y-2">
+        <span>© {{ current_year }} {{ shop_settings.shop_name }}. Tous droits réservés.</span>
+        <a href="{% url 'terms' %}" class="transition hover:text-white underline underline-offset-2">Conditions de vente</a>
+        <a href="{% url 'privacy' %}" class="transition hover:text-white underline underline-offset-2">Confidentialité</a>
+        <a href="{% url 'returns' %}" class="transition hover:text-white underline underline-offset-2">Retours et remboursements</a>
+      </div>
+      <a href="#accueil" class="transition hover:text-white self-start md:self-auto">Retour en haut ↑</a>
+    </div>
+  </div>
+
+  <!-- Signature géante décorative -->
+  <p aria-hidden="true" class="-mb-[2vw] mt-10 select-none whitespace-nowrap text-center text-[15vw] font-light leading-[0.78] tracking-[-0.04em] text-white/90 pointer-events-none">
+    {{ shop_settings.shop_name }}
+  </p>
+</footer>
