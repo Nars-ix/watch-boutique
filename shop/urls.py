@@ -4,6 +4,8 @@ from shop import views
 urlpatterns = [
     path('', views.home_view, name='home'),
     path('boutique/', views.shop_view, name='shop'),
+    path('api/catalog', views.catalog_api_view, name='catalog_api'),
+    path('api/catalog/', views.catalog_api_view, name='catalog_api_slash'),
     path('montres/<slug:slug>/', views.product_detail_view, name='product'),
     path('commande/', views.checkout_view, name='checkout'),
     path('commande/<str:ref>/', views.order_status_view, name='order_status'),

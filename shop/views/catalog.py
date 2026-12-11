@@ -1,5 +1,6 @@
 from django.core.paginator import Paginator
 from django.db.models import Q
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, render
 from shop.models import Watch, WatchColor, ShopSettings
 
@@ -74,3 +75,49 @@ def product_detail_view(request, slug):
         "other_watches": other_watches,
     }
     return render(request, "pages/product.html", context)
+
+
+def catalog_api_view(request):
+    """
+    Endpoint JSON léger pour alimenter le front React (Boutique & Galerie d'accueil).
+    """
+    if request.method == "OPTIONS":
+        resp = HttpResponse(status=204)
+        resp["Access-Control-Allow-Origin"] = "*"
+        resp["Access-Control-Allow-Methods"] = "GET, OPTIONS"
+        resp["Access-Control-Allow-Headers"] = "Content-Type"
+        return resp
+
+    watches = Watch.objects.all().prefetch_related("colors").order_by("position", "name")
+    data = []
+    for w in watches:
+        colors_data = [
+            {
+                "id": c.id,
+                "watch_id": w.id,
+                "name": c.name,
+                "hex_color": c.hex_color,
+                "image": c.image.url if c.image else None,
+                "position": c.position,
+            }
+            for c in w.colors.all().order_by("position", "id")
+        ]
+        data.append(
+            {
+                "id": w.id,
+                "name": w.name,
+                "slug": w.slug,
+                "price": w.price,
+                "gender": w.gender,
+                "is_available": w.is_available,
+                "is_new": w.is_new,
+                "image": w.image.url if w.image else None,
+                "description": w.description,
+                "position": w.position,
+                "colors": colors_data,
+            }
+        )
+
+    resp = JsonResponse({"watches": data}, json_dumps_params={"ensure_ascii": False})
+    resp["Access-Control-Allow-Origin"] = "*"
+    return resp
